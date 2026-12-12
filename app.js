@@ -19,10 +19,15 @@ function showHint(){
 
 async function search(){
   const mine = ++seq;
-  if (!$q.value.trim()){
+  const kosong = !$q.value.trim();
+
+  // Tanpa ketikan: hanya VAS dan BlibliCare+ yang langsung menampilkan daftar.
+  // Tanpa filter, atau filter Spesifikasi, tampilkan petunjuk saja.
+  if (kosong && (pillar === "" || pillar === "Spesifikasi")){
     showHint();
     return;
   }
+
   $status.textContent = "Mencari…";
   try{
     const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/search_knowledge", {
