@@ -1,13 +1,28 @@
 const SUPABASE_URL = "https://lwnzokazsmrywoxhsvti.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZJd4Nh9kE-BGVIElA552sQ_ABxB0Lto";
 
+const HINT = "Ketik di kolom pencarian merek atau type untuk mengetahui spesifikasi";
+
 const $q = document.getElementById("q");
 const $res = document.getElementById("results");
 const $status = document.getElementById("status");
 let pillar = "", timer, seq = 0;
 
+function showHint(){
+  $status.textContent = "";
+  $res.replaceChildren();
+  const d = document.createElement("div");
+  d.className = "empty";
+  d.textContent = HINT;
+  $res.append(d);
+}
+
 async function search(){
   const mine = ++seq;
+  if (!$q.value.trim()){
+    showHint();
+    return;
+  }
   $status.textContent = "Mencari…";
   try{
     const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/search_knowledge", {
@@ -56,8 +71,9 @@ function render(data){
 $q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 300); });
 document.getElementById("chips").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
-  pillar = b.dataset.p;
-  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  pillar = (pillar === b.dataset.p) ? "" : b.dataset.p;
+  document.querySelectorAll(".chip").forEach(c =>
+    c.setAttribute("aria-pressed", String(pillar !== "" && c.dataset.p === pillar)));
   search();
 });
 search();
