@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin SA-Companion</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--muted:#667085;--line:#d9dee5;--brand:#0b5fff;--danger:#c4271c;--ok:#16794c}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#1a212b;--ink:#e8edf3;--muted:#98a2b3;--line:#2c3644;--brand:#5b94ff;--danger:#ff7a70;--ok:#4cc38a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.25rem;margin:8px 0 16px}
+h2{font-size:1.05rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:140px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+button{padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.danger{color:var(--danger)}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px}
+.check input{width:auto}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0}
+.item b{display:block}
+.meta{font-size:.85rem;color:var(--muted)}
+.off{opacity:.55}
+#msg{position:sticky;top:8px;z-index:5;padding:10px 12px;border-radius:8px;margin-bottom:12px;display:none}
+#msg.ok{display:block;background:var(--ok);color:#fff}
+#msg.err{display:block;background:var(--danger);color:#fff}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Admin SA-Companion</h1>
+<div id="msg" role="status"></div>
+
+<section id="login" class="card">
+  <h2>Masuk</h2>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="username">
+  <label for="pass">Password</label>
+  <input id="pass" type="password" autocomplete="current-password">
+  <div class="row"><button id="btnLogin" class="primary">Masuk</button></div>
+</section>
+
+<section id="panel" class="hide">
+  <div class="row" style="margin:0 0 12px;justify-content:space-between">
+    <span class="meta" id="who"></span>
+    <button id="btnLogout">Keluar</button>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">Tambah materi</h2>
+    <label for="pillar">Pilar</label>
+    <select id="pillar">
+      <option>VAS</option>
+      <option>BlibliCare+</option>
+      <option>Product Knowledge</option>
+    </select>
+    <label for="category">Kategori</label>
+    <input id="category" placeholder="Contoh: Garansi, TV, Mesin cuci">
+    <label for="title">Judul</label>
+    <input id="title">
+    <label for="content">Isi materi</label>
+    <textarea id="content"></textarea>
+    <label for="keywords">Kata kunci (pisahkan dengan koma)</label>
+    <input id="keywords" placeholder="garansi, klaim, rusak, servis">
+    <div class="check"><input id="active" type="checkbox" checked><label for="active" style="margin:0">Tampilkan di pencarian</label></div>
+    <div class="row">
+      <button id="btnSave" class="primary">Simpan materi</button>
+      <button id="btnCancel" class="hide">Batal edit</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Daftar materi</h2>
+    <input id="filter" type="search" placeholder="Cari judul atau kategori">
+    <div id="list" style="margin-top:8px"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://lwnzokazsmrywoxhsvti.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZJd4Nh9kE-BGVIElA552sQ_ABxB0Lto";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let items = [], editId = null;
+
+function say(text, type){
+  const m = $("msg"); m.textContent = text; m.className = type;
+  clearTimeout(say.t); say.t = setTimeout(() => m.className = "", 4000);
+}
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function show(session){
+  $("login").classList.toggle("hide", !!session);
+  $("panel").classList.toggle("hide", !session);
+  if (session){ $("who").textContent = session.user.email; load(); }
+}
+
+$("btnLogin").onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  $("pass").value = "";
+  if (error) return say("Login gagal: email atau password salah.", "err");
+};
+$("btnLogout").onclick = () => db.auth.signOut();
+db.auth.onAuthStateChange((_e, session) => show(session));
+db.auth.getSession().then(({ data }) => show(data.session));
+
+async function load(){
+  const { data, error } = await db.from("knowledge_items")
+    .select("id,pillar,category,title,content,keywords,is_active,updated_at")
+    .order("updated_at", { ascending: false });
+  if (error) return say("Gagal memuat materi: " + error.message, "err");
+  items = data; render();
+}
+
+function render(){
+  const q = $("filter").value.trim().toLowerCase();
+  const rows = items.filter(i => !q || (i.title + " " + (i.category || "")).toLowerCase().includes(q));
+  $("list").innerHTML = rows.length ? rows.map(i => `
+    <div class="item ${i.is_active ? "" : "off"}">
+      <b>${esc(i.title)}</b>
+      <span class="meta">${esc(i.pillar)} / ${esc(i.category || "-")}${i.is_active ? "" : " / disembunyikan"}</span>
+      <div class="row" style="margin-top:8px">
+        <button data-edit="${i.id}">Ubah</button>
+        <button data-del="${i.id}" class="danger">Hapus</button>
+      </div>
+    </div>`).join("") : '<p class="meta">Belum ada materi. Isi formulir di atas lalu simpan.</p>';
+}
+$("filter").oninput = render;
+
+$("list").onclick = async e => {
+  const ed = e.target.dataset.edit, del = e.target.dataset.del;
+  if (ed){
+    const i = items.find(x => String(x.id) === ed); if (!i) return;
+    editId = i.id;
+    $("pillar").value = i.pillar; $("category").value = i.category || "";
+    $("title").value = i.title; $("content").value = i.content || "";
+    $("keywords").value = i.keywords || ""; $("active").checked = i.is_active;
+    $("formTitle").textContent = "Ubah materi"; $("btnSave").textContent = "Simpan perubahan";
+    $("btnCancel").classList.remove("hide");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (del){
+    const i = items.find(x => String(x.id) === del);
+    if (!i || !confirm(`Hapus "${i.title}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+    const { error } = await db.from("knowledge_items").delete().eq("id", i.id);
+    if (error) return say("Gagal menghapus: " + error.message, "err");
+    say("Materi dihapus.", "ok"); load();
+  }
+};
+
+function resetForm(){
+  editId = null;
+  ["category","title","content","keywords"].forEach(id => $(id).value = "");
+  $("active").checked = true;
+  $("formTitle").textContent = "Tambah materi"; $("btnSave").textContent = "Simpan materi";
+  $("btnCancel").classList.add("hide");
+}
+$("btnCancel").onclick = resetForm;
+
+$("btnSave").onclick = async () => {
+  const row = {
+    pillar: $("pillar").value,
+    category: $("category").value.trim(),
+    title: $("title").value.trim(),
+    content: $("content").value.trim(),
+    keywords: $("keywords").value.trim(),
+    is_active: $("active").checked,
+    updated_at: new Date().toISOString()
+  };
+  if (!row.title || !row.content) return say("Judul dan isi materi wajib diisi.", "err");
+  const { error } = editId
+    ? await db.from("knowledge_items").update(row).eq("id", editId)
+    : await db.from("knowledge_items").insert(row);
+  if (error) return say("Gagal menyimpan: " + error.message, "err");
+  say(editId ? "Perubahan disimpan." : "Materi disimpan.", "ok");
+  resetForm(); load();
+};
+</script>
+</body>
+</html>
