@@ -6,34 +6,19 @@ const $res = document.getElementById("results");
 const $status = document.getElementById("status");
 let pillar = "", timer, seq = 0;
 
-function words(s){
-  return s.toLowerCase().split(/\s+/)
-    .map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean).slice(0, 6);
-}
-
 async function search(){
   const mine = ++seq;
-  const ws = words($q.value);
-  const params = new URLSearchParams();
-  params.set("select", "id,pillar,category,title,content,updated_at");
-  params.set("is_active", "eq.true");
-  params.set("order", "updated_at.desc");
-  params.set("limit", "20");
-  if (pillar) params.set("pillar", "eq." + pillar);
-  if (ws.length){
-    const groups = ws.map(w =>
-      "or(title.ilike.*" + w + "*,keywords.ilike.*" + w + "*,content.ilike.*" + w + "*)");
-    params.set("and", "(" + groups.join(",") + ")");
-  }
   $status.textContent = "Mencari…";
   try{
-    const r = await fetch(SUPABASE_URL + "/rest/v1/knowledge_items?" + params, {
-      headers: { apikey: SUPABASE_KEY }
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/search_knowledge", {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ q: $q.value, pilar: pillar || null })
     });
     if (!r.ok) throw new Error(r.status);
     const data = await r.json();
     if (mine !== seq) return;
-    render(data, ws);
+    render(data);
   }catch(e){
     if (mine !== seq) return;
     $res.replaceChildren();
@@ -41,17 +26,13 @@ async function search(){
   }
 }
 
-function render(data, ws){
+function render(data){
   $res.replaceChildren();
-  if (ws.length){
-    const score = x => ws.reduce((n,w) => n + (x.title.toLowerCase().includes(w) ? 2 : 0), 0);
-    data.sort((a,b) => score(b) - score(a));
-  }
   if (!data.length){
     $status.textContent = "";
     const d = document.createElement("div");
     d.className = "empty";
-    d.textContent = "Tidak ada hasil. Coba kata lain yang lebih singkat.";
+    d.textContent = "Tidak ditemukan di materi. Coba kata lain yang lebih singkat.";
     $res.append(d);
     return;
   }
