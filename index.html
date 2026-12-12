@@ -16,9 +16,11 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hero{background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;border-radius:0 0 22px 22px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:#0777b8;display:grid;place-items:center;font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+.logo{width:46px;height:46px;border-radius:13px;background:#fff;color:#0777b8;display:grid;place-items:center;font-weight:800;font-size:1.1rem;letter-spacing:.02em;flex:none}
 .brand h1{margin:0;font-size:1.2rem;line-height:1.2;color:#fff}
 .brand p{margin:2px 0 0;font-size:.8rem;color:rgba(255,255,255,.92)}
+.brand .by{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:3px 10px 3px 8px;border-radius:999px;background:rgba(255,255,255,.2);font-size:.72rem;font-weight:600;letter-spacing:.02em;color:#fff}
+.brand .by svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .search{position:relative}
 .search input{width:100%;padding:14px 14px 14px 46px;border-radius:14px;border:1px solid var(--fieldline);font:inherit;font-size:16px;background:var(--field);color:var(--text);outline:none;box-shadow:0 4px 14px rgba(0,80,140,.14)}
 .search input::placeholder{color:var(--sub)}
@@ -58,6 +60,7 @@ main{padding:14px 16px 40px;max-width:720px;margin:0 auto}
     <div>
       <h1>SA Companion Batch23</h1>
       <p>Quick Knowledge for Sales Associate</p>
+      <span class="by"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Dibuat oleh: Reza Gustina</span>
     </div>
   </div>
   <div class="search">
