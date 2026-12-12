@@ -4,28 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SA Companion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#F3F7FA; --card:#FFFFFF; --ink:#12263A; --muted:#5B6B7B; --line:#DCE5EC;
-  --blue:#0A7BC4; --vas:#0F8A7E; --care:#B7640A; --pk:#0A7BC4;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0E1A26; --card:#162636; --ink:#EAF1F7; --muted:#9FB1C1; --line:#26394B;
-    --blue:#4DB3F0; --vas:#4CC9BA; --care:#F0A957; --pk:#4DB3F0; color-scheme:dark;}
-}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  line-height:1.55;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
-header{padding:28px 0 14px}
-h1{margin:0;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-header p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
-.search{position:sticky;top:0;background:var(--bg);padding:10px 0 12px;z-index:2}
-.field{display:flex;align-items:center;gap:10px;background:var(--card);
-  border:2px solid var(--line);border-radius:16px;padding:0 14px
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SA Companion</h1>
+    <p>Quick Knowledge for Sales Associate</p>
+  </header>
+  <div class="search">
+    <label class="field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Tanya apa saja, misal: garansi tambahan" autocomplete="off" enterkeyhint="search" aria-label="Cari pengetahuan">
+    </label>
+    <div class="chips" id="chips">
+      <button class="chip" aria-pressed="true" data-p="">Semua</button>
+      <button class="chip" aria-pressed="false" data-p="VAS">VAS</button>
+      <button class="chip" aria-pressed="false" data-p="BlibliCare+">BlibliCare+</button>
+      <button class="chip" aria-pressed="false" data-p="Product Knowledge">Product Knowledge</button>
+    </div>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div id="results"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
