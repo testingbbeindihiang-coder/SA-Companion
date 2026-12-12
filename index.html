@@ -1,12 +1,32 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SA Companion</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+ .admin-btn{
+  position:absolute;
+  top:calc(14px + env(safe-area-inset-top, 0px));
+  right:14px;
+  width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);
+  opacity:.6;
+  text-decoration:none;
+  z-index:10;
+ }
+ .admin-btn:active{opacity:1}
+ .admin-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:inherit}
+</style>
 </head>
 <body>
+<a href="admin.html" class="admin-btn" aria-label="Masuk mode admin" title="Admin">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+</a>
 <div class="wrap">
   <header>
     <h1>SA Companion</h1>
@@ -28,6 +48,5 @@
   <div id="results"></div>
 </div>
 <script src="app.js"></script>
-<a href="admin.html" style="display:block;text-align:center;padding:24px;font-size:.8rem;color:inherit;opacity:.5;text-decoration:none">Admin</a>
 </body>
 </html>
