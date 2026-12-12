@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://lwnzokazsmrywoxhsvti.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZJd4Nh9kE-BGVIElA552sQ_ABxB0Lto";
+const TABLE = "knowledge_items";
 
 const HINT = "Ketik di kolom pencarian merek atau type untuk mengetahui spesifikasi";
 
@@ -9,7 +10,10 @@ const $status = document.getElementById("status");
 let pillar = "", timer, seq = 0;
 let lastData = null, lastScroll = 0;
 
-// Gaya untuk kartu ringkas dan tombol kembali
+window.addEventListener("error", function(ev){
+  $status.textContent = "Error: " + ev.message;
+});
+
 const gaya = document.createElement("style");
 gaya.textContent = `
 .item.ringkas{cursor:pointer;padding-top:10px;padding-bottom:10px;margin-bottom:10px}
@@ -20,6 +24,15 @@ gaya.textContent = `
 .kembali{display:inline-block;margin:0 0 12px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}
 `;
 document.head.append(gaya);
+
+function adm(){ return window.SA_ADMIN; }
+function HDR(){
+  return {
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + (adm() ? adm().token : SUPABASE_KEY),
+    "Content-Type": "application/json"
+  };
+}
 
 function showHint(){
   lastData = null;
@@ -93,8 +106,8 @@ function render(data){
     l.textContent = "Ketuk untuk lihat lengkap ›";
 
     el.append(m, h, p, l);
-    el.addEventListener("click", () => showDetail(x));
-    el.addEventListener("keydown", e => {
+    el.addEventListener("click", function(){ showDetail(x); });
+    el.addEventListener("keydown", function(e){
       if (e.key === "Enter" || e.key === " "){ e.preventDefault(); showDetail(x); }
     });
     $res.append(el);
@@ -110,7 +123,7 @@ function showDetail(x){
   back.type = "button";
   back.className = "kembali";
   back.textContent = "← Kembali ke layar utama";
-  back.addEventListener("click", () => history.back());
+  back.addEventListener("click", function(){ history.back(); });
 
   const el = document.createElement("article");
   el.className = "item";
@@ -127,8 +140,36 @@ function showDetail(x){
   p.textContent = x.content;
 
   el.append(m, h, p);
-  $res.append(back, el);
+  $res.append(back);
 
+  if (adm()){
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;gap:8px;margin-bottom:12px";
+    const be = document.createElement("button");
+    be.type = "button";
+    be.textContent = "Edit";
+    be.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600";
+    be.onclick = async function(){
+      try{ formAdmin(await ambilBaris(x)); }
+      catch(err){ alert(err.message); }
+    };
+    const bh = document.createElement("button");
+    bh.type = "button";
+    bh.textContent = "Hapus";
+    bh.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font:inherit;font-weight:600";
+    bh.onclick = async function(){
+      if (!confirm("Hapus \"" + x.title + "\"? Tidak bisa dibatalkan.")) return;
+      try{
+        const row = await ambilBaris(x);
+        await tulis("DELETE", "?id=eq." + encodeURIComponent(row.id));
+        history.back();
+      }catch(err){ alert("Gagal menghapus: " + err.message); }
+    };
+    bar.append(be, bh);
+    $res.append(bar);
+  }
+
+  $res.append(el);
   history.pushState({ detail: true }, "");
   window.scrollTo(0, 0);
 }
@@ -144,29 +185,21 @@ function kembaliKeDaftar(){
 
 window.addEventListener("popstate", kembaliKeDaftar);
 
-$q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 300); });
-document.getElementById("chips").addEventListener("click", e => {
+$q.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(search, 300); });
+document.getElementById("chips").addEventListener("click", function(e){
   const b = e.target.closest(".chip"); if (!b) return;
   pillar = (pillar === b.dataset.p) ? "" : b.dataset.p;
-  document.querySelectorAll(".chip").forEach(c =>
-    c.setAttribute("aria-pressed", String(pillar !== "" && c.dataset.p === pillar)));
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed", String(pillar !== "" && c.dataset.p === pillar));
+  });
   search();
 });
-search();
 
 // ===== ADMIN: tambah / edit / hapus =====
-const TABLE = "knowledge_items";
-const adm = () => window.SA_ADMIN;
-const HDR = () => ({
-  apikey: SUPABASE_KEY,
-  Authorization: "Bearer " + (adm() ? adm().token : SUPABASE_KEY),
-  "Content-Type": "application/json"
-});
-
 async function tulis(method, query, body){
   const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + query, {
-    method,
-    headers: { ...HDR(), Prefer: "return=representation" },
+    method: method,
+    headers: Object.assign(HDR(), { Prefer: "return=representation" }),
     body: body ? JSON.stringify(body) : undefined
   });
   if (!r.ok) throw new Error(await r.text());
@@ -207,14 +240,14 @@ function formAdmin(x){
   wrap.append(card);
   document.body.append(wrap);
   card.querySelector("h3").textContent = x ? "Edit data" : "Tambah data";
-  const g = id => card.querySelector("#" + id);
+  const g = function(id){ return card.querySelector("#" + id); };
   if (x){
     g("fP").value = x.pillar; g("fC").value = x.category || "";
     g("fT").value = x.title; g("fI").value = x.content || "";
     g("fK").value = x.keywords || "";
   }
-  g("fX").onclick = () => wrap.remove();
-  g("fS").onclick = async () => {
+  g("fX").onclick = function(){ wrap.remove(); };
+  g("fS").onclick = async function(){
     const d = {
       pillar: g("fP").value,
       category: g("fC").value.trim() || null,
@@ -226,9 +259,9 @@ function formAdmin(x){
     g("fS").disabled = true; g("fS").textContent = "Menyimpan…";
     try{
       if (x) await tulis("PATCH", "?id=eq." + encodeURIComponent(x.id), d);
-      else await tulis("POST", "", { ...d, is_active: true });
+      else await tulis("POST", "", Object.assign({}, d, { is_active: true }));
       wrap.remove();
-      search();
+      if (x) history.back(); else search();
     }catch(e){
       g("fE").textContent = "Gagal menyimpan: " + e.message;
       g("fS").disabled = false; g("fS").textContent = "Simpan";
@@ -236,38 +269,13 @@ function formAdmin(x){
   };
 }
 
-const _detailAsli = showDetail;
-showDetail = function(x){
-  _detailAsli(x);
-  if (!adm()) return;
-  const bar = document.createElement("div");
-  bar.style.cssText = "display:flex;gap:8px;margin-bottom:12px";
-  const e = document.createElement("button");
-  e.textContent = "Edit";
-  e.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600";
-  e.onclick = async () => {
-    try{ formAdmin(await ambilBaris(x)); }
-    catch(err){ alert(err.message); }
-  };
-  const h = document.createElement("button");
-  h.textContent = "Hapus";
-  h.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font:inherit;font-weight:600";
-  h.onclick = async () => {
-    if (!confirm("Hapus \"" + x.title + "\"? Tidak bisa dibatalkan.")) return;
-    try{
-      const row = await ambilBaris(x);
-      await tulis("DELETE", "?id=eq." + encodeURIComponent(row.id));
-      search();
-    }catch(err){ alert("Gagal menghapus: " + err.message); }
-  };
-  bar.append(e, h);
-  $res.querySelector(".kembali").after(bar);
-};
-
 const fab = document.createElement("button");
+fab.type = "button";
 fab.textContent = "+ Tambah";
 fab.hidden = true;
 fab.style.cssText = "position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;padding:14px 20px;border-radius:999px;border:0;background:#16a34a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)";
-fab.onclick = () => formAdmin(null);
+fab.onclick = function(){ formAdmin(null); };
 document.body.append(fab);
-setInterval(() => { fab.hidden = !adm(); }, 500);
+setInterval(function(){ fab.hidden = !adm(); }, 500);
+
+search();
