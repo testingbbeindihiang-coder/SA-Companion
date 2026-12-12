@@ -11,16 +11,23 @@
 :root{--bg:#0f1523;--card:#18213a;--text:#eef2ff;--sub:#9aa7c7;--line:#27324f;--accent:#4db8f0;--field:#1f2a47;--fieldline:#33436b;--tint:rgba(77,184,240,.16);--hero:linear-gradient(180deg,#0b6bb0 0%,#134a7e 55%,#17233f 100%);--t1:#5eead4;--t2:#c4b5fd;--t3:#fdba74;--t4:#fcd34d}
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.hero{background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;border-radius:0 0 22px 22px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.hero{position:relative;background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-right:48px}
 .logo{width:46px;height:46px;border-radius:13px;background:#fff;color:#0777b8;display:grid;place-items:center;font-weight:800;font-size:1.1rem;letter-spacing:.02em;flex:none}
 .brand h1{margin:0;font-size:1.2rem;line-height:1.2;color:#fff}
 .brand p{margin:2px 0 0;font-size:.8rem;color:rgba(255,255,255,.92)}
 .brand .by{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:3px 10px 3px 8px;border-radius:999px;background:rgba(255,255,255,.2);font-size:.72rem;font-weight:600;letter-spacing:.02em;color:#fff}
 .brand .by svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.adminbtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;cursor:pointer}
+.adminbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.adminbtn .open{display:none}
+.adminbtn.on .open{display:block}
+.adminbtn.on .shut{display:none}
+.adminbtn.on{background:#16a34a}
 .search{position:relative}
 .search input{width:100%;padding:14px 14px 14px 46px;border-radius:14px;border:1px solid var(--fieldline);font:inherit;font-size:16px;background:var(--field);color:var(--text);outline:none;box-shadow:0 4px 14px rgba(0,80,140,.14)}
 .search input::placeholder{color:var(--sub)}
@@ -50,11 +57,26 @@ main{padding:14px 16px 40px;max-width:720px;margin:0 auto}
 #results .item.ringkas .lihat{color:var(--accent);font-weight:600;opacity:1}
 #results .kembali{border:1px solid var(--line);background:var(--card);color:var(--text);font-size:.9rem}
 .empty{text-align:center;color:var(--sub);padding:44px 16px;font-size:.95rem}
+.mback{position:fixed;inset:0;background:rgba(8,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.mcard{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mcard h3{margin:0 0 4px;font-size:1.1rem}
+.msub{margin:0 0 6px;font-size:.85rem;color:var(--sub)}
+.mcard label{display:block;font-size:.8rem;color:var(--sub);margin:10px 0 4px}
+.mcard input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font:inherit;font-size:16px;outline:none}
+.mcard input:focus{border-color:var(--accent)}
+.merr{min-height:1.2em;margin:10px 0 0;font-size:.82rem;color:#dc2626}
+.mrow{display:flex;gap:8px;margin-top:14px}
+.mrow button{flex:1;padding:12px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.mrow .go{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
 
 <header class="hero">
+  <button type="button" class="adminbtn" id="adminBtn" aria-label="Login admin">
+    <svg class="shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <svg class="open" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
+  </button>
   <div class="brand">
     <div class="logo">SA</div>
     <div>
@@ -89,6 +111,34 @@ main{padding:14px 16px 40px;max-width:720px;margin:0 auto}
   <div id="results"></div>
 </main>
 
+<div class="mback" id="adminModal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div id="adminOff">
+      <h3 id="adminTitle">Login admin</h3>
+      <p class="msub">Khusus pengelola materi SA Companion.</p>
+      <form id="adminForm" autocomplete="on">
+        <label for="adminEmail">Email</label>
+        <input id="adminEmail" type="email" autocomplete="username" inputmode="email" required>
+        <label for="adminPass">Kata sandi</label>
+        <input id="adminPass" type="password" autocomplete="current-password" required>
+        <p class="merr" id="adminErr" role="alert"></p>
+        <div class="mrow">
+          <button type="button" id="adminCancel">Batal</button>
+          <button type="submit" class="go" id="adminGo">Masuk</button>
+        </div>
+      </form>
+    </div>
+    <div id="adminOn" hidden>
+      <h3>Mode admin aktif</h3>
+      <p class="msub" id="adminWho"></p>
+      <div class="mrow">
+        <button type="button" id="adminClose">Tutup</button>
+        <button type="button" class="go" id="adminOut">Keluar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
 <script>
 document.getElementById("topik").addEventListener("click", function(e){
@@ -101,6 +151,97 @@ document.getElementById("topik").addEventListener("click", function(e){
   q.dispatchEvent(new Event("input"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var btn = $("adminBtn"), modal = $("adminModal"), off = $("adminOff"), on = $("adminOn");
+  var err = $("adminErr"), go = $("adminGo");
+  var KEY = "sa_admin";
+  window.SA_ADMIN = null;
+
+  function load(){
+    try{
+      var s = JSON.parse(sessionStorage.getItem(KEY) || "null");
+      if (s && s.token && s.exp && Date.now() < s.exp) window.SA_ADMIN = s;
+      else sessionStorage.removeItem(KEY);
+    }catch(e){}
+  }
+  function save(s){
+    window.SA_ADMIN = s;
+    try{ sessionStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+  }
+  function clear(){
+    window.SA_ADMIN = null;
+    try{ sessionStorage.removeItem(KEY); }catch(e){}
+  }
+  function paint(){
+    var aktif = !!window.SA_ADMIN;
+    btn.classList.toggle("on", aktif);
+    btn.setAttribute("aria-label", aktif ? "Mode admin aktif" : "Login admin");
+    off.hidden = aktif;
+    on.hidden = !aktif;
+    if (aktif) $("adminWho").textContent = "Masuk sebagai " + window.SA_ADMIN.email;
+  }
+  function open(){
+    err.textContent = "";
+    paint();
+    modal.hidden = false;
+    if (!window.SA_ADMIN) $("adminEmail").focus();
+  }
+  function close(){
+    modal.hidden = true;
+    $("adminPass").value = "";
+    err.textContent = "";
+  }
+
+  btn.addEventListener("click", open);
+  $("adminCancel").addEventListener("click", close);
+  $("adminClose").addEventListener("click", close);
+  modal.addEventListener("click", function(e){ if (e.target === modal) close(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !modal.hidden) close(); });
+
+  $("adminOut").addEventListener("click", function(){
+    clear(); paint(); close();
+  });
+
+  $("adminForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    err.textContent = "";
+    go.disabled = true;
+    go.textContent = "Memeriksa…";
+    var email = $("adminEmail").value.trim();
+    fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: $("adminPass").value })
+    })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(res){
+      if (!res.ok || !res.j.access_token){
+        err.textContent = "Email atau kata sandi salah.";
+        return;
+      }
+      save({
+        token: res.j.access_token,
+        email: email,
+        exp: Date.now() + ((res.j.expires_in || 3600) - 60) * 1000
+      });
+      $("adminPass").value = "";
+      paint();
+    })
+    .catch(function(){
+      err.textContent = "Gagal terhubung. Periksa koneksi, lalu coba lagi.";
+    })
+    .then(function(){
+      go.disabled = false;
+      go.textContent = "Masuk";
+    });
+  });
+
+  load();
+  paint();
+})();
 </script>
 </body>
 </html>
