@@ -2,8 +2,7 @@ const SUPABASE_URL = "https://lwnzokazsmrywoxhsvti.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZJd4Nh9kE-BGVIElA552sQ_ABxB0Lto";
 const TABLE = "knowledge_items";
 
-const HINT = "Ketik di kolom pencarian merek atau type untuk mengetahui spesifikasi";
-
+const HINT = "Ketik di kolom pencarian merek atau type / scan label price untuk mengetahui spesifikasi";
 const $q = document.getElementById("q");
 const $res = document.getElementById("results");
 const $status = document.getElementById("status");
