@@ -332,6 +332,26 @@ async function ambilBaris(x){
   return j[0];
 }
 
+function normJudul(s){
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[-\u2010-\u2015\u2212]/g, "")
+    .replace(/\s+/g, "");
+}
+
+async function cariDuplikat(pilar, judul, idAbaikan){
+  const r = await fetch(
+    SUPABASE_URL + "/rest/v1/" + TABLE + "?select=id,title&pillar=eq." + encodeURIComponent(pilar) + "&limit=5000",
+    { headers: HDR() }
+  );
+  if (!r.ok) throw new Error("Gagal mengecek data yang sudah ada.");
+  const rows = await r.json();
+  const target = normJudul(judul);
+  return rows.find(function(row){
+    return String(row.id) !== String(idAbaikan) && normJudul(row.title) === target;
+  }) || null;
+}
+
 function formAdmin(x){
   const wrap = document.createElement("div");
   wrap.className = "mback";
@@ -367,9 +387,16 @@ function formAdmin(x){
       content: g("fI").value,
       keywords: g("fK").value.trim() || null
     };
+    g("fE").textContent = "";
     if (!d.title){ g("fE").textContent = "Judul wajib diisi."; return; }
     g("fS").disabled = true; g("fS").textContent = "Menyimpan…";
     try{
+      const dup = await cariDuplikat(d.pillar, d.title, x ? x.id : null);
+      if (dup){
+        g("fE").textContent = "Ditolak: \"" + dup.title + "\" sudah ada di pilar " + d.pillar + ". Ubah judulnya atau edit data yang lama.";
+        g("fS").disabled = false; g("fS").textContent = "Simpan";
+        return;
+      }
       if (x) await tulis("PATCH", "?id=eq." + encodeURIComponent(x.id), d);
       else await tulis("POST", "", Object.assign({}, d, { is_active: true }));
       wrap.remove();
