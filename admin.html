@@ -14,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 main{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:1.25rem;margin:8px 0 16px}
 h2{font-size:1.05rem;margin:0 0 12px}
+h3{font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 4px}
 input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
@@ -34,6 +35,11 @@ button.danger{color:var(--danger)}
 #msg.ok{display:block;background:var(--ok);color:#fff}
 #msg.err{display:block;background:var(--danger);color:#fff}
 .hide{display:none}
+.total{font-size:1.6rem;font-weight:700;line-height:1.2}
+.stat{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:10px 4px}
+.stat:first-of-type{border-top:0}
+.stat .n{font-weight:700;min-width:2.5rem;text-align:right}
+.stat .h{color:var(--muted);font-weight:400;font-size:.8rem;margin-left:6px}
 </style>
 </head>
 <body>
@@ -54,6 +60,13 @@ button.danger{color:var(--danger)}
   <div class="row" style="margin:0 0 12px;justify-content:space-between">
     <span class="meta" id="who"></span>
     <button id="btnLogout">Keluar</button>
+  </div>
+
+  <div class="card">
+    <h2>Ringkasan jumlah materi</h2>
+    <div class="total" id="statTotal">0</div>
+    <div class="meta">total materi (ketuk kategori untuk memfilter daftar)</div>
+    <div id="stats"></div>
   </div>
 
   <div class="card">
@@ -79,7 +92,7 @@ button.danger{color:var(--danger)}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="listCard">
     <h2>Daftar materi</h2>
     <input id="filter" type="search" placeholder="Cari judul atau kategori">
     <div id="list" style="margin-top:8px"></div>
@@ -120,8 +133,40 @@ async function load(){
     .select("id,pillar,category,title,content,keywords,is_active,updated_at")
     .order("updated_at", { ascending: false });
   if (error) return say("Gagal memuat materi: " + error.message, "err");
-  items = data; render();
+  items = data; renderStats(); render();
 }
+
+function renderStats(){
+  $("statTotal").textContent = items.length;
+  const pillars = {};
+  items.forEach(i => {
+    const p = i.pillar || "-";
+    const label = (i.category || "").trim() || "Tanpa kategori";
+    const key = label.toLowerCase();
+    pillars[p] = pillars[p] || { total: 0, cats: {} };
+    pillars[p].total++;
+    const c = pillars[p].cats[key] = pillars[p].cats[key] || { label, n: 0, off: 0 };
+    c.n++;
+    if (!i.is_active) c.off++;
+  });
+  const names = Object.keys(pillars).sort();
+  $("stats").innerHTML = names.length ? names.map(p => {
+    const cats = Object.values(pillars[p].cats).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+    return `<h3>${esc(p)} (${pillars[p].total})</h3>` + cats.map(c => `
+      <button class="stat" data-cat="${esc(c.label)}">
+        <span>${esc(c.label)}${c.off ? `<span class="h">${c.off} disembunyikan</span>` : ""}</span>
+        <span class="n">${c.n}</span>
+      </button>`).join("");
+  }).join("") : '<p class="meta">Belum ada materi.</p>';
+}
+
+$("stats").onclick = e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  const cat = b.dataset.cat;
+  $("filter").value = cat === "Tanpa kategori" ? "" : cat;
+  render();
+  $("listCard").scrollIntoView({ behavior: "smooth" });
+};
 
 function render(){
   const q = $("filter").value.trim().toLowerCase();
