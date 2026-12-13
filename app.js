@@ -414,6 +414,33 @@ function formAdmin(x){
     g("fK").value = x.keywords || "";
   }
   g("fX").onclick = function(){ wrap.remove(); };
+
+  // ----- Keterangan otomatis saat mengisi kolom Judul -----
+  const fT = g("fT");
+  const ket = document.createElement("div");
+  ket.style.cssText = "font-size:.85rem;margin:6px 2px 0;display:none";
+  fT.after(ket);
+  let ketTimer, ketSeq = 0;
+  async function cekJudul(){
+    const mine = ++ketSeq;
+    const j = fT.value.trim();
+    if (!j){ ket.style.display = "none"; return; }
+    try{
+      const dup = await cariDuplikat(g("fP").value, j, x ? x.id : null);
+      if (mine !== ketSeq) return;
+      if (dup){
+        ket.textContent = "⚠️ Sudah ada: \"" + dup.title + "\" di pilar " + g("fP").value + ".";
+        ket.style.color = "#f59e0b";
+      } else {
+        ket.textContent = "✓ Judul belum ada, aman dipakai.";
+        ket.style.color = "#22c55e";
+      }
+      ket.style.display = "block";
+    }catch(e){ ket.style.display = "none"; }
+  }
+  fT.addEventListener("input", function(){ clearTimeout(ketTimer); ketTimer = setTimeout(cekJudul, 400); });
+  g("fP").addEventListener("change", cekJudul);
+
   g("fS").onclick = async function(){
     const d = {
       pillar: g("fP").value,
