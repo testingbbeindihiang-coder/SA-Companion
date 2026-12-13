@@ -31,11 +31,12 @@ gaya.textContent = `
 .stat-row:first-of-type{border-top:0}
 .stat-row b{font-weight:700}
 .stat-off{font-size:.75rem;opacity:.6;margin-left:6px}
-.q-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:rgba(255,255,255,.65);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s}
+.search>svg{z-index:1;pointer-events:none}
+.q-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--sub) 18%,transparent);color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s}
 .q-clear[hidden]{display:none}
-.q-clear::after{content:"";position:absolute;inset:-10px}
-.q-clear svg{width:12px;height:12px;display:block}
-.q-clear:active{background:rgba(255,255,255,.22);color:#fff;transform:translateY(-50%) scale(.92)}
+.q-clear::after{content:"";position:absolute;inset:-8px}
+.q-clear svg{position:static;left:auto;top:auto;transform:none;width:12px;height:12px;display:block;color:inherit;stroke-width:1.8}
+.q-clear:active{background:color-mix(in srgb,var(--sub) 34%,transparent);color:var(--text);transform:translateY(-50%) scale(.92)}
 `;
 document.head.append(gaya);
 
@@ -54,13 +55,14 @@ qWrap.style.cssText = "position:relative;flex:1 1 auto;min-width:0;display:block
 $q.parentNode.insertBefore(qWrap, $q);
 qWrap.append($q);
 $q.style.width = "100%";
-$q.style.paddingRight = "44px";
+$q.style.display = "block";
+$q.style.paddingRight = "48px";
 
 const qClear = document.createElement("button");
 qClear.type = "button";
 qClear.className = "q-clear";
 qClear.setAttribute("aria-label", "Hapus teks pencarian");
-qClear.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
+qClear.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
 qClear.hidden = true;
 qWrap.append(qClear);
 
