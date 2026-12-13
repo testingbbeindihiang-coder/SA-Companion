@@ -9,6 +9,7 @@ const $res = document.getElementById("results");
 const $status = document.getElementById("status");
 let pillar = "", timer, seq = 0;
 let lastData = null, lastScroll = 0;
+let inDetail = false, statLoaded = false, statOpen = false;
 
 window.addEventListener("error", function(ev){
   $status.textContent = "Error: " + ev.message;
@@ -22,6 +23,14 @@ gaya.textContent = `
 .item.ringkas p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;margin:0 0 4px;font-size:.9rem;opacity:.8}
 .item.ringkas .lihat{font-size:.8rem;opacity:.7}
 .kembali{display:inline-block;margin:0 0 12px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}
+.stat-box{margin:12px 0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.05);overflow:hidden}
+.stat-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.stat-body{padding:0 14px 10px}
+.stat-grp{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;opacity:.65;margin:10px 0 2px}
+.stat-row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.1);font-size:.95rem}
+.stat-row:first-of-type{border-top:0}
+.stat-row b{font-weight:700}
+.stat-off{font-size:.75rem;opacity:.6;margin-left:6px}
 `;
 document.head.append(gaya);
 
@@ -115,6 +124,8 @@ function render(data){
 }
 
 function showDetail(x){
+  inDetail = true;
+  stat.hidden = true;
   lastScroll = window.scrollY;
   $status.textContent = "";
   $res.replaceChildren();
@@ -175,6 +186,8 @@ function showDetail(x){
 }
 
 function kembaliKeDaftar(){
+  inDetail = false;
+  stat.hidden = !adm();
   if (lastData){
     render(lastData);
     window.scrollTo(0, lastScroll);
@@ -195,6 +208,104 @@ document.getElementById("chips").addEventListener("click", function(e){
   search();
 });
 
+// ===== ADMIN: ringkasan jumlah materi =====
+const stat = document.createElement("div");
+stat.className = "stat-box";
+stat.hidden = true;
+
+const statHead = document.createElement("button");
+statHead.type = "button";
+statHead.className = "stat-head";
+const statTitle = document.createElement("span");
+statTitle.textContent = "Jumlah materi";
+const statTotal = document.createElement("span");
+statTotal.textContent = "… ▾";
+statHead.append(statTitle, statTotal);
+
+const statBody = document.createElement("div");
+statBody.className = "stat-body";
+statBody.hidden = true;
+
+stat.append(statHead, statBody);
+$res.before(stat);
+
+let statCount = 0;
+function setStatLabel(){
+  statTotal.textContent = statCount + " materi " + (statOpen ? "▴" : "▾");
+}
+statHead.addEventListener("click", function(){
+  statOpen = !statOpen;
+  statBody.hidden = !statOpen;
+  setStatLabel();
+});
+
+function renderStat(rows){
+  statCount = rows.length;
+  setStatLabel();
+  statBody.replaceChildren();
+  if (!rows.length){
+    const k = document.createElement("div");
+    k.className = "stat-row";
+    k.textContent = "Belum ada materi.";
+    statBody.append(k);
+    return;
+  }
+  const grup = {};
+  rows.forEach(function(r){
+    const p = r.pillar || "-";
+    const label = (r.category || "").trim() || "Tanpa kategori";
+    const key = label.toLowerCase();
+    grup[p] = grup[p] || { total: 0, cats: {} };
+    grup[p].total++;
+    const c = grup[p].cats[key] = grup[p].cats[key] || { label: label, n: 0, off: 0 };
+    c.n++;
+    if (r.is_active === false) c.off++;
+  });
+  const urut = ["Spesifikasi", "VAS", "BlibliCare+"];
+  const nama = Object.keys(grup).sort(function(a, b){
+    const ia = urut.indexOf(a), ib = urut.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
+  nama.forEach(function(p){
+    const h = document.createElement("div");
+    h.className = "stat-grp";
+    h.textContent = p + " (" + grup[p].total + ")";
+    statBody.append(h);
+    Object.values(grup[p].cats)
+      .sort(function(a, b){ return b.n - a.n || a.label.localeCompare(b.label); })
+      .forEach(function(c){
+        const row = document.createElement("div");
+        row.className = "stat-row";
+        const l = document.createElement("span");
+        l.textContent = c.label;
+        if (c.off){
+          const o = document.createElement("span");
+          o.className = "stat-off";
+          o.textContent = c.off + " disembunyikan";
+          l.append(o);
+        }
+        const n = document.createElement("b");
+        n.textContent = c.n;
+        row.append(l, n);
+        statBody.append(row);
+      });
+  });
+}
+
+async function muatStat(){
+  try{
+    const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + "?select=pillar,category,is_active&limit=5000", { headers: HDR() });
+    if (!r.ok) throw new Error(r.status);
+    renderStat(await r.json());
+  }catch(e){
+    statBody.replaceChildren();
+    const k = document.createElement("div");
+    k.className = "stat-row";
+    k.textContent = "Gagal memuat ringkasan.";
+    statBody.append(k);
+  }
+}
+
 // ===== ADMIN: tambah / edit / hapus =====
 async function tulis(method, query, body){
   const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + query, {
@@ -206,6 +317,7 @@ async function tulis(method, query, body){
   const j = await r.json();
   if (method !== "POST" && !j.length)
     throw new Error("Tidak ada baris yang berubah (cek izin akses).");
+  if (statLoaded) muatStat();
 }
 
 async function ambilBaris(x){
@@ -276,6 +388,13 @@ fab.hidden = true;
 fab.style.cssText = "position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;padding:14px 20px;border-radius:999px;border:0;background:#16a34a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)";
 fab.onclick = function(){ formAdmin(null); };
 document.body.append(fab);
-setInterval(function(){ fab.hidden = !adm(); }, 500);
+
+setInterval(function(){
+  const on = !!adm();
+  fab.hidden = !on;
+  stat.hidden = !on || inDetail;
+  if (on && !statLoaded){ statLoaded = true; muatStat(); }
+  if (!on) statLoaded = false;
+}, 500);
 
 search();
