@@ -23,14 +23,15 @@ gaya.textContent = `
 .item.ringkas p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;margin:0 0 4px;font-size:.9rem;opacity:.8}
 .item.ringkas .lihat{font-size:.8rem;opacity:.7}
 .kembali{display:inline-block;margin:0 0 12px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}
-.stat-box{margin:12px 0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.05);overflow:hidden}
-.stat-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
-.stat-body{padding:0 14px 10px}
+.stat-box{margin:6px 0 4px}
+.stat-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 4px;border:0;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:500;opacity:.75;cursor:pointer;text-align:left}
+.stat-body{margin-top:4px;padding:4px 12px 8px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04)}
 .stat-grp{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;opacity:.65;margin:10px 0 2px}
 .stat-row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.1);font-size:.95rem}
 .stat-row:first-of-type{border-top:0}
 .stat-row b{font-weight:700}
 .stat-off{font-size:.75rem;opacity:.6;margin-left:6px}
+.q-clear{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 `;
 document.head.append(gaya);
 
@@ -42,6 +43,34 @@ function HDR(){
     "Content-Type": "application/json"
   };
 }
+
+// ===== Tombol silang di kolom pencarian =====
+const qWrap = document.createElement("span");
+qWrap.style.cssText = "position:relative;flex:1 1 auto;min-width:0;display:block";
+$q.parentNode.insertBefore(qWrap, $q);
+qWrap.append($q);
+$q.style.width = "100%";
+$q.style.paddingRight = "44px";
+
+const qClear = document.createElement("button");
+qClear.type = "button";
+qClear.className = "q-clear";
+qClear.setAttribute("aria-label", "Hapus teks pencarian");
+qClear.textContent = "✕";
+qClear.hidden = true;
+qWrap.append(qClear);
+
+function updateClear(){
+  qClear.hidden = !$q.value.length;
+}
+qClear.addEventListener("click", function(){
+  $q.value = "";
+  updateClear();
+  clearTimeout(timer);
+  search();
+  $q.focus();
+});
+$q.addEventListener("input", updateClear);
 
 function showHint(){
   lastData = null;
@@ -424,4 +453,5 @@ setInterval(function(){
   if (!on) statLoaded = false;
 }, 500);
 
+updateClear();
 search();
