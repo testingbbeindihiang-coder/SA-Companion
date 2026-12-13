@@ -1,490 +1,139 @@
-const SUPABASE_URL = "https://lwnzokazsmrywoxhsvti.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ZJd4Nh9kE-BGVIElA552sQ_ABxB0Lto";
-const TABLE = "knowledge_items";
-
-const HINT = "Ketik di kolom pencarian merek atau type untuk mengetahui spesifikasi";
-
-const $q = document.getElementById("q");
-const $res = document.getElementById("results");
-const $status = document.getElementById("status");
-let pillar = "", timer, seq = 0;
-let lastData = null, lastScroll = 0;
-let inDetail = false, statLoaded = false, statOpen = false;
-
-window.addEventListener("error", function(ev){
-  $status.textContent = "Error: " + ev.message;
-});
-
-const gaya = document.createElement("style");
-gaya.textContent = `
-.item.ringkas{cursor:pointer;padding-top:10px;padding-bottom:10px;margin-bottom:10px}
-.item.ringkas h2{font-size:1rem;margin:2px 0 4px}
-.item.ringkas .meta{font-size:.8rem}
-.item.ringkas p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;margin:0 0 4px;font-size:.9rem;opacity:.8}
-.item.ringkas .lihat{font-size:.8rem;opacity:.7}
-.kembali{display:inline-block;margin:0 0 12px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font:inherit;cursor:pointer}
-.stat-box{margin:6px 0 4px}
-.stat-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 4px;border:0;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:500;opacity:.75;cursor:pointer;text-align:left}
-.stat-body{margin-top:4px;padding:4px 12px 8px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04)}
-.stat-grp{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;opacity:.65;margin:10px 0 2px}
-.stat-row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.1);font-size:.95rem}
-.stat-row:first-of-type{border-top:0}
-.stat-row b{font-weight:700}
-.stat-off{font-size:.75rem;opacity:.6;margin-left:6px}
-.search>svg{z-index:1;pointer-events:none}
-.q-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--sub) 18%,transparent);color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s}
-.q-clear[hidden]{display:none}
-.q-clear::after{content:"";position:absolute;inset:-8px}
-.q-clear svg{position:static;left:auto;top:auto;transform:none;width:12px;height:12px;display:block;color:inherit;stroke-width:1.8}
-.q-clear:active{background:color-mix(in srgb,var(--sub) 34%,transparent);color:var(--text);transform:translateY(-50%) scale(.92)}
+// ===== KAMERA: scan label harga =====
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+.q-cam{position:absolute;right:42px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.q-cam::after{content:"";position:absolute;inset:-6px}
+.q-cam svg{position:static;left:auto;top:auto;transform:none;width:20px;height:20px;display:block;color:inherit}
+.q-cam:active{color:var(--text);transform:translateY(-50%) scale(.92)}
+.q-cam[disabled]{opacity:.5}
 `;
-document.head.append(gaya);
+  document.head.append(st);
 
-function adm(){ return window.SA_ADMIN; }
-function HDR(){
-  return {
-    apikey: SUPABASE_KEY,
-    Authorization: "Bearer " + (adm() ? adm().token : SUPABASE_KEY),
-    "Content-Type": "application/json"
-  };
-}
+  const cam = document.createElement("button");
+  cam.type = "button";
+  cam.className = "q-cam";
+  cam.setAttribute("aria-label", "Scan label harga dengan kamera");
+  cam.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  qWrap.append(cam);
+  $q.style.paddingRight = "84px";
 
-// ===== Tombol silang di kolom pencarian =====
-const qWrap = document.createElement("span");
-qWrap.style.cssText = "position:relative;flex:1 1 auto;min-width:0;display:block";
-$q.parentNode.insertBefore(qWrap, $q);
-qWrap.append($q);
-$q.style.width = "100%";
-$q.style.display = "block";
-$q.style.paddingRight = "48px";
+  const fi = document.createElement("input");
+  fi.type = "file";
+  fi.accept = "image/*";
+  fi.setAttribute("capture", "environment");
+  fi.hidden = true;
+  document.body.append(fi);
+  cam.addEventListener("click", function(){ fi.value = ""; fi.click(); });
 
-const qClear = document.createElement("button");
-qClear.type = "button";
-qClear.className = "q-clear";
-qClear.setAttribute("aria-label", "Hapus teks pencarian");
-qClear.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
-qClear.hidden = true;
-qWrap.append(qClear);
-
-function updateClear(){
-  qClear.hidden = !$q.value.length;
-}
-qClear.addEventListener("click", function(){
-  $q.value = "";
-  updateClear();
-  clearTimeout(timer);
-  search();
-  $q.focus();
-});
-$q.addEventListener("input", updateClear);
-
-function showHint(){
-  lastData = null;
-  $status.textContent = "";
-  $res.replaceChildren();
-  const d = document.createElement("div");
-  d.className = "empty";
-  d.textContent = HINT;
-  $res.append(d);
-}
-
-async function search(){
-  const mine = ++seq;
-  const kosong = !$q.value.trim();
-
-  if (kosong && (pillar === "" || pillar === "Spesifikasi")){
-    showHint();
-    return;
+  let tessP = null;
+  function muatTesseract(){
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tessP) tessP = new Promise(function(ok, gagal){
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      s.onload = function(){ ok(window.Tesseract); };
+      s.onerror = function(){ tessP = null; gagal(new Error("Pembaca teks gagal dimuat")); };
+      document.head.append(s);
+    });
+    return tessP;
   }
 
-  $status.textContent = "Mencari…";
-  try{
+  function siapkanGambar(file){
+    return new Promise(function(ok, gagal){
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = function(){
+        const sk = Math.min(1, 1800 / Math.max(im.width, im.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.width * sk);
+        c.height = Math.round(im.height * sk);
+        const x = c.getContext("2d");
+        x.filter = "grayscale(1) contrast(1.4)";
+        x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c);
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); gagal(new Error("Foto tidak bisa dibuka")); };
+      im.src = url;
+    });
+  }
+
+  // Ambil calon kode model dari teks label; harga & spesifikasi diabaikan
+  function kandidat(teks){
+    const hasil = new Map();
+    teks.toUpperCase().split(/[\s,;:|()\[\]{}"'“”]+/).forEach(function(t){
+      t = t.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
+      if (t.length < 5 || t.length > 30) return;
+      if (!/^[A-Z0-9\-\/\.]+$/.test(t)) return;
+      if (!/[A-Z]/.test(t) || !/\d/.test(t)) return;
+      if (/^RP/.test(t)) return;
+      if (/^\d+(GB|TB|HZ|MAH|W|MM|CM|INCH|NITS)$/.test(t)) return;
+      if (/^\d+X\d+$/.test(t)) return;
+      let skor = t.length;
+      if (t.indexOf("-") > -1) skor += 4;
+      const hur = (t.match(/[A-Z]/g) || []).length;
+      const ang = (t.match(/\d/g) || []).length;
+      if (hur >= 2 && ang >= 2) skor += 4;
+      if (/^(I[3579]-|R[3579]-|N\d{3,4}$|RTX|GTX|DDR|LPDDR|USB|WIFI|M365|WUXGA|FHD|WINDOWS|OFFICE)/.test(t)) skor -= 20;
+      if (skor > 0) hasil.set(t, skor);
+    });
+    return Array.from(hasil.entries())
+      .sort(function(a, b){ return b[1] - a[1]; })
+      .map(function(e){ return e[0]; });
+  }
+
+  async function rpc(q){
     const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/search_knowledge", {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ q: $q.value, pilar: pillar || null })
+      body: JSON.stringify({ q: q, pilar: null })
     });
     if (!r.ok) throw new Error(r.status);
-    const data = await r.json();
-    if (mine !== seq) return;
-    render(data);
-  }catch(e){
-    if (mine !== seq) return;
-    lastData = null;
+    return r.json();
+  }
+
+  fi.addEventListener("change", async function(){
+    const f = fi.files && fi.files[0];
+    if (!f) return;
+    const mine = ++seq;
+    cam.disabled = true;
     $res.replaceChildren();
-    $status.textContent = "Gagal memuat data. Periksa koneksi, lalu coba lagi.";
-  }
-}
-
-function render(data){
-  lastData = data;
-  $res.replaceChildren();
-  if (!data.length){
-    $status.textContent = "";
-    const d = document.createElement("div");
-    d.className = "empty";
-    d.textContent = "Tidak ditemukan di materi. Coba kata lain yang lebih singkat.";
-    $res.append(d);
-    return;
-  }
-  $status.textContent = data.length + " hasil";
-  for (const x of data){
-    const el = document.createElement("article");
-    el.className = "item ringkas";
-    el.dataset.p = x.pillar;
-    el.tabIndex = 0;
-    el.setAttribute("role", "button");
-
-    const m = document.createElement("div");
-    m.className = "meta";
-    m.textContent = x.pillar + (x.category ? " / " + x.category : "");
-
-    const h = document.createElement("h2");
-    h.textContent = x.title;
-
-    const p = document.createElement("p");
-    p.textContent = (x.content || "").replace(/^\s*SPESIFIKASI\s*/i, "").replace(/\s+/g, " ").trim();
-
-    const l = document.createElement("div");
-    l.className = "lihat";
-    l.textContent = "Ketuk untuk lihat lengkap ›";
-
-    el.append(m, h, p, l);
-    el.addEventListener("click", function(){ showDetail(x); });
-    el.addEventListener("keydown", function(e){
-      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); showDetail(x); }
-    });
-    $res.append(el);
-  }
-}
-
-function showDetail(x){
-  inDetail = true;
-  stat.hidden = true;
-  lastScroll = window.scrollY;
-  $status.textContent = "";
-  $res.replaceChildren();
-
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "kembali";
-  back.textContent = "← Kembali ke layar utama";
-  back.addEventListener("click", function(){ history.back(); });
-
-  const el = document.createElement("article");
-  el.className = "item";
-  el.dataset.p = x.pillar;
-
-  const m = document.createElement("div");
-  m.className = "meta";
-  m.textContent = x.pillar + (x.category ? " / " + x.category : "");
-
-  const h = document.createElement("h2");
-  h.textContent = x.title;
-
-  const p = document.createElement("p");
-  p.textContent = x.content;
-
-  el.append(m, h, p);
-  $res.append(back);
-
-  if (adm()){
-    const bar = document.createElement("div");
-    bar.style.cssText = "display:flex;gap:8px;margin-bottom:12px";
-    const be = document.createElement("button");
-    be.type = "button";
-    be.textContent = "Edit";
-    be.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600";
-    be.onclick = async function(){
-      try{ formAdmin(await ambilBaris(x)); }
-      catch(err){ alert(err.message); }
-    };
-    const bh = document.createElement("button");
-    bh.type = "button";
-    bh.textContent = "Hapus";
-    bh.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font:inherit;font-weight:600";
-    bh.onclick = async function(){
-      if (!confirm("Hapus \"" + x.title + "\"? Tidak bisa dibatalkan.")) return;
-      try{
-        const row = await ambilBaris(x);
-        await tulis("DELETE", "?id=eq." + encodeURIComponent(row.id));
-        history.back();
-      }catch(err){ alert("Gagal menghapus: " + err.message); }
-    };
-    bar.append(be, bh);
-    $res.append(bar);
-  }
-
-  $res.append(el);
-  history.pushState({ detail: true }, "");
-  window.scrollTo(0, 0);
-}
-
-function kembaliKeDaftar(){
-  inDetail = false;
-  stat.hidden = !adm();
-  if (lastData){
-    render(lastData);
-    window.scrollTo(0, lastScroll);
-  } else {
-    search();
-  }
-}
-
-window.addEventListener("popstate", kembaliKeDaftar);
-
-$q.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(search, 300); });
-document.getElementById("chips").addEventListener("click", function(e){
-  const b = e.target.closest(".chip"); if (!b) return;
-  pillar = (pillar === b.dataset.p) ? "" : b.dataset.p;
-  document.querySelectorAll(".chip").forEach(function(c){
-    c.setAttribute("aria-pressed", String(pillar !== "" && c.dataset.p === pillar));
-  });
-  search();
-});
-
-// ===== ADMIN: ringkasan jumlah materi =====
-const stat = document.createElement("div");
-stat.className = "stat-box";
-stat.hidden = true;
-
-const statHead = document.createElement("button");
-statHead.type = "button";
-statHead.className = "stat-head";
-const statTitle = document.createElement("span");
-statTitle.textContent = "Jumlah materi";
-const statTotal = document.createElement("span");
-statTotal.textContent = "… ▾";
-statHead.append(statTitle, statTotal);
-
-const statBody = document.createElement("div");
-statBody.className = "stat-body";
-statBody.hidden = true;
-
-stat.append(statHead, statBody);
-$res.before(stat);
-
-let statCount = 0;
-function setStatLabel(){
-  statTotal.textContent = statCount + " materi " + (statOpen ? "▴" : "▾");
-}
-statHead.addEventListener("click", function(){
-  statOpen = !statOpen;
-  statBody.hidden = !statOpen;
-  setStatLabel();
-});
-
-function renderStat(rows){
-  statCount = rows.length;
-  setStatLabel();
-  statBody.replaceChildren();
-  if (!rows.length){
-    const k = document.createElement("div");
-    k.className = "stat-row";
-    k.textContent = "Belum ada materi.";
-    statBody.append(k);
-    return;
-  }
-  const grup = {};
-  rows.forEach(function(r){
-    const p = r.pillar || "-";
-    const label = (r.category || "").trim() || "Tanpa kategori";
-    const key = label.toLowerCase();
-    grup[p] = grup[p] || { total: 0, cats: {} };
-    grup[p].total++;
-    const c = grup[p].cats[key] = grup[p].cats[key] || { label: label, n: 0, off: 0 };
-    c.n++;
-    if (r.is_active === false) c.off++;
-  });
-  const urut = ["Spesifikasi", "VAS", "BlibliCare+"];
-  const nama = Object.keys(grup).sort(function(a, b){
-    const ia = urut.indexOf(a), ib = urut.indexOf(b);
-    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
-  });
-  nama.forEach(function(p){
-    const h = document.createElement("div");
-    h.className = "stat-grp";
-    h.textContent = p + " (" + grup[p].total + ")";
-    statBody.append(h);
-    Object.values(grup[p].cats)
-      .sort(function(a, b){ return b.n - a.n || a.label.localeCompare(b.label); })
-      .forEach(function(c){
-        const row = document.createElement("div");
-        row.className = "stat-row";
-        const l = document.createElement("span");
-        l.textContent = c.label;
-        if (c.off){
-          const o = document.createElement("span");
-          o.className = "stat-off";
-          o.textContent = c.off + " disembunyikan";
-          l.append(o);
+    $status.textContent = "Membaca label…";
+    try{
+      const T = await muatTesseract();
+      const canvas = await siapkanGambar(f);
+      const out = await T.recognize(canvas, "eng", {
+        logger: function(m){
+          if (m.status === "recognizing text" && mine === seq)
+            $status.textContent = "Membaca label… " + Math.round(m.progress * 100) + "%";
         }
-        const n = document.createElement("b");
-        n.textContent = c.n;
-        row.append(l, n);
-        statBody.append(row);
       });
-  });
-}
-
-async function muatStat(){
-  try{
-    const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + "?select=pillar,category,is_active&limit=5000", { headers: HDR() });
-    if (!r.ok) throw new Error(r.status);
-    renderStat(await r.json());
-  }catch(e){
-    statBody.replaceChildren();
-    const k = document.createElement("div");
-    k.className = "stat-row";
-    k.textContent = "Gagal memuat ringkasan.";
-    statBody.append(k);
-  }
-}
-
-// ===== ADMIN: tambah / edit / hapus =====
-async function tulis(method, query, body){
-  const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + query, {
-    method: method,
-    headers: Object.assign(HDR(), { Prefer: "return=representation" }),
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (!r.ok) throw new Error(await r.text());
-  const j = await r.json();
-  if (method !== "POST" && !j.length)
-    throw new Error("Tidak ada baris yang berubah (cek izin akses).");
-  if (statLoaded) muatStat();
-}
-
-async function ambilBaris(x){
-  const e = encodeURIComponent;
-  const q = x.id
-    ? "?id=eq." + e(x.id)
-    : "?pillar=eq." + e(x.pillar) + "&title=eq." + e(x.title) +
-      (x.category ? "&category=eq." + e(x.category) : "&category=is.null");
-  const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + q + "&select=*", { headers: HDR() });
-  const j = await r.json();
-  if (!r.ok || j.length !== 1) throw new Error("Baris tidak ditemukan atau ganda.");
-  return j[0];
-}
-
-function normJudul(s){
-  return String(s || "")
-    .toLowerCase()
-    .replace(/[-\u2010-\u2015\u2212]/g, "")
-    .replace(/\s+/g, "");
-}
-
-async function cariDuplikat(pilar, judul, idAbaikan){
-  const r = await fetch(
-    SUPABASE_URL + "/rest/v1/" + TABLE + "?select=id,title&pillar=eq." + encodeURIComponent(pilar) + "&limit=5000",
-    { headers: HDR() }
-  );
-  if (!r.ok) throw new Error("Gagal mengecek data yang sudah ada.");
-  const rows = await r.json();
-  const target = normJudul(judul);
-  return rows.find(function(row){
-    return String(row.id) !== String(idAbaikan) && normJudul(row.title) === target;
-  }) || null;
-}
-
-function formAdmin(x){
-  const wrap = document.createElement("div");
-  wrap.className = "mback";
-  wrap.style.overflowY = "auto";
-  const card = document.createElement("div");
-  card.className = "mcard";
-  card.style.maxWidth = "520px";
-  const fld = "width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font:inherit;font-size:16px";
-  card.innerHTML =
-    '<h3></h3>' +
-    '<label>Pilar</label><select id="fP" style="' + fld + '"><option>Spesifikasi</option><option>VAS</option><option>BlibliCare+</option></select>' +
-    '<label>Kategori</label><input id="fC">' +
-    '<label>Judul</label><input id="fT">' +
-    '<label>Isi</label><textarea id="fI" rows="9" style="' + fld + '"></textarea>' +
-    '<label>Kata kunci (pisahkan dengan koma)</label><input id="fK">' +
-    '<p class="merr" id="fE"></p>' +
-    '<div class="mrow"><button type="button" id="fX">Batal</button><button type="button" class="go" id="fS">Simpan</button></div>';
-  wrap.append(card);
-  document.body.append(wrap);
-  card.querySelector("h3").textContent = x ? "Edit data" : "Tambah data";
-  const g = function(id){ return card.querySelector("#" + id); };
-  if (x){
-    g("fP").value = x.pillar; g("fC").value = x.category || "";
-    g("fT").value = x.title; g("fI").value = x.content || "";
-    g("fK").value = x.keywords || "";
-  }
-  g("fX").onclick = function(){ wrap.remove(); };
-
-  // ----- Keterangan otomatis saat mengisi kolom Judul -----
-  const fT = g("fT");
-  const ket = document.createElement("div");
-  ket.style.cssText = "font-size:.85rem;margin:6px 2px 0;display:none";
-  fT.after(ket);
-  let ketTimer, ketSeq = 0;
-  async function cekJudul(){
-    const mine = ++ketSeq;
-    const j = fT.value.trim();
-    if (!j){ ket.style.display = "none"; return; }
-    try{
-      const dup = await cariDuplikat(g("fP").value, j, x ? x.id : null);
-      if (mine !== ketSeq) return;
-      if (dup){
-        ket.textContent = "⚠️ Sudah ada: \"" + dup.title + "\" di pilar " + g("fP").value + ".";
-        ket.style.color = "#f59e0b";
-      } else {
-        ket.textContent = "✓ Judul belum ada, aman dipakai.";
-        ket.style.color = "#22c55e";
-      }
-      ket.style.display = "block";
-    }catch(e){ ket.style.display = "none"; }
-  }
-  fT.addEventListener("input", function(){ clearTimeout(ketTimer); ketTimer = setTimeout(cekJudul, 400); });
-  g("fP").addEventListener("change", cekJudul);
-
-  g("fS").onclick = async function(){
-    const d = {
-      pillar: g("fP").value,
-      category: g("fC").value.trim() || null,
-      title: g("fT").value.trim(),
-      content: g("fI").value,
-      keywords: g("fK").value.trim() || null
-    };
-    g("fE").textContent = "";
-    if (!d.title){ g("fE").textContent = "Judul wajib diisi."; return; }
-    g("fS").disabled = true; g("fS").textContent = "Menyimpan…";
-    try{
-      const dup = await cariDuplikat(d.pillar, d.title, x ? x.id : null);
-      if (dup){
-        g("fE").textContent = "Ditolak: \"" + dup.title + "\" sudah ada di pilar " + d.pillar + ". Ubah judulnya atau edit data yang lama.";
-        g("fS").disabled = false; g("fS").textContent = "Simpan";
+      if (mine !== seq) return;
+      const kand = kandidat(out.data.text || "");
+      if (!kand.length){
+        $status.textContent = "Kode model tidak terbaca. Coba foto lebih dekat, tegak lurus, tanpa pantulan cahaya.";
         return;
       }
-      if (x) await tulis("PATCH", "?id=eq." + encodeURIComponent(x.id), d);
-      else await tulis("POST", "", Object.assign({}, d, { is_active: true }));
-      wrap.remove();
-      if (x) history.back(); else search();
+      for (const k of kand.slice(0, 4)){
+        $status.textContent = "Mencari " + k + "…";
+        const data = await rpc(k);
+        if (mine !== seq) return;
+        if (data.length){
+          $q.value = k;
+          updateClear();
+          render(data);
+          return;
+        }
+      }
+      $q.value = kand[0];
+      updateClear();
+      render([]);
+      $status.textContent = "Terbaca: " + kand[0] + " (belum ada di materi). Bisa diedit di kolom pencarian.";
     }catch(e){
-      g("fE").textContent = "Gagal menyimpan: " + e.message;
-      g("fS").disabled = false; g("fS").textContent = "Simpan";
+      if (mine === seq) $status.textContent = "Gagal scan: " + e.message;
+    }finally{
+      cam.disabled = false;
     }
-  };
-}
-
-const fab = document.createElement("button");
-fab.type = "button";
-fab.textContent = "+ Tambah";
-fab.hidden = true;
-fab.style.cssText = "position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;padding:14px 20px;border-radius:999px;border:0;background:#16a34a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)";
-fab.onclick = function(){ formAdmin(null); };
-document.body.append(fab);
-
-setInterval(function(){
-  const on = !!adm();
-  fab.hidden = !on;
-  stat.hidden = !on || inDetail;
-  if (on && !statLoaded){ statLoaded = true; muatStat(); }
-  if (!on) statLoaded = false;
-}, 500);
-
-updateClear();
-search();
+  });
+})();
