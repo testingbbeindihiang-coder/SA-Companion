@@ -141,4 +141,361 @@ function render(data){
     const h = document.createElement("h2");
     h.textContent = x.title;
 
-    const
+    const p = document.createElement("p");
+    p.textContent = (x.content || "").replace(/^\s*SPESIFIKASI\s*/i, "").replace(/\s+/g, " ").trim();
+
+    const l = document.createElement("div");
+    l.className = "lihat";
+    l.textContent = "Ketuk untuk lihat lengkap ›";
+
+    el.append(m, h, p, l);
+    el.addEventListener("click", function(){ showDetail(x); });
+    el.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); showDetail(x); }
+    });
+    $res.append(el);
+  }
+}
+
+function showDetail(x){
+  inDetail = true;
+  stat.hidden = true;
+  lastScroll = window.scrollY;
+  $status.textContent = "";
+  $res.replaceChildren();
+
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "kembali";
+  back.textContent = "← Kembali ke layar utama";
+  back.addEventListener("click", function(){ history.back(); });
+
+  const el = document.createElement("article");
+  el.className = "item";
+  el.dataset.p = x.pillar;
+
+  const m = document.createElement("div");
+  m.className = "meta";
+  m.textContent = x.pillar + (x.category ? " / " + x.category : "");
+
+  const h = document.createElement("h2");
+  h.textContent = x.title;
+
+  const p = document.createElement("p");
+  p.textContent = x.content;
+
+  el.append(m, h, p);
+  $res.append(back);
+
+  if (adm()){
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;gap:8px;margin-bottom:12px";
+    const be = document.createElement("button");
+    be.type = "button";
+    be.textContent = "Edit";
+    be.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600";
+    be.onclick = async function(){
+      try{ formAdmin(await ambilBaris(x)); }
+      catch(err){ alert(err.message); }
+    };
+    const bh = document.createElement("button");
+    bh.type = "button";
+    bh.textContent = "Hapus";
+    bh.style.cssText = "flex:1;padding:12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font:inherit;font-weight:600";
+    bh.onclick = async function(){
+      if (!confirm("Hapus \"" + x.title + "\"? Tidak bisa dibatalkan.")) return;
+      try{
+        const row = await ambilBaris(x);
+        await tulis("DELETE", "?id=eq." + encodeURIComponent(row.id));
+        history.back();
+      }catch(err){ alert("Gagal menghapus: " + err.message); }
+    };
+    bar.append(be, bh);
+    $res.append(bar);
+  }
+
+  $res.append(el);
+
+  const backBawah = document.createElement("button");
+  backBawah.type = "button";
+  backBawah.className = "kembali";
+  backBawah.style.cssText = "display:block;width:100%;margin:16px 0 24px;text-align:center";
+  backBawah.textContent = "← Kembali ke halaman utama";
+  backBawah.addEventListener("click", function(){ history.back(); });
+  $res.append(backBawah);
+
+  history.pushState({ detail: true }, "");
+  window.scrollTo(0, 0);
+}
+
+function kembaliKeDaftar(){
+  inDetail = false;
+  stat.hidden = !adm();
+  if (lastData){
+    render(lastData);
+    window.scrollTo(0, lastScroll);
+  } else {
+    search();
+  }
+}
+
+window.addEventListener("popstate", kembaliKeDaftar);
+
+$q.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(search, 300); });
+document.getElementById("chips").addEventListener("click", function(e){
+  const b = e.target.closest(".chip"); if (!b) return;
+  pillar = (pillar === b.dataset.p) ? "" : b.dataset.p;
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed", String(pillar !== "" && c.dataset.p === pillar));
+  });
+  search();
+});
+
+// ===== ADMIN: ringkasan jumlah materi =====
+const stat = document.createElement("div");
+stat.className = "stat-box";
+stat.hidden = true;
+
+const statHead = document.createElement("button");
+statHead.type = "button";
+statHead.className = "stat-head";
+const statTitle = document.createElement("span");
+statTitle.textContent = "Jumlah materi";
+const statTotal = document.createElement("span");
+statTotal.textContent = "… ▾";
+statHead.append(statTitle, statTotal);
+
+const statBody = document.createElement("div");
+statBody.className = "stat-body";
+statBody.hidden = true;
+
+stat.append(statHead, statBody);
+$res.before(stat);
+
+let statCount = 0;
+function setStatLabel(){
+  statTotal.textContent = statCount + " materi " + (statOpen ? "▴" : "▾");
+}
+statHead.addEventListener("click", function(){
+  statOpen = !statOpen;
+  statBody.hidden = !statOpen;
+  setStatLabel();
+});
+
+function renderStat(rows){
+  statCount = rows.length;
+  setStatLabel();
+  statBody.replaceChildren();
+  if (!rows.length){
+    const k = document.createElement("div");
+    k.className = "stat-row";
+    k.textContent = "Belum ada materi.";
+    statBody.append(k);
+    return;
+  }
+  const grup = {};
+  rows.forEach(function(r){
+    const p = r.pillar || "-";
+    const label = (r.category || "").trim() || "Tanpa kategori";
+    const key = label.toLowerCase();
+    grup[p] = grup[p] || { total: 0, cats: {} };
+    grup[p].total++;
+    const c = grup[p].cats[key] = grup[p].cats[key] || { label: label, n: 0, off: 0 };
+    c.n++;
+    if (r.is_active === false) c.off++;
+  });
+  const urut = ["Spesifikasi", "VAS", "BlibliCare+"];
+  const nama = Object.keys(grup).sort(function(a, b){
+    const ia = urut.indexOf(a), ib = urut.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
+  nama.forEach(function(p){
+    const h = document.createElement("div");
+    h.className = "stat-grp";
+    h.textContent = p + " (" + grup[p].total + ")";
+    statBody.append(h);
+    Object.values(grup[p].cats)
+      .sort(function(a, b){ return b.n - a.n || a.label.localeCompare(b.label); })
+      .forEach(function(c){
+        const row = document.createElement("div");
+        row.className = "stat-row";
+        const l = document.createElement("span");
+        l.textContent = c.label;
+        if (c.off){
+          const o = document.createElement("span");
+          o.className = "stat-off";
+          o.textContent = c.off + " disembunyikan";
+          l.append(o);
+        }
+        const n = document.createElement("b");
+        n.textContent = c.n;
+        row.append(l, n);
+        statBody.append(row);
+      });
+  });
+}
+
+async function muatStat(){
+  try{
+    const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + "?select=pillar,category,is_active&limit=5000", { headers: HDR() });
+    if (!r.ok) throw new Error(r.status);
+    renderStat(await r.json());
+  }catch(e){
+    statBody.replaceChildren();
+    const k = document.createElement("div");
+    k.className = "stat-row";
+    k.textContent = "Gagal memuat ringkasan.";
+    statBody.append(k);
+  }
+}
+
+// ===== ADMIN: tambah / edit / hapus =====
+async function tulis(method, query, body){
+  const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + query, {
+    method: method,
+    headers: Object.assign(HDR(), { Prefer: "return=representation" }),
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) throw new Error(await r.text());
+  const j = await r.json();
+  if (method !== "POST" && !j.length)
+    throw new Error("Tidak ada baris yang berubah (cek izin akses).");
+  if (statLoaded) muatStat();
+}
+
+async function ambilBaris(x){
+  const e = encodeURIComponent;
+  const q = x.id
+    ? "?id=eq." + e(x.id)
+    : "?pillar=eq." + e(x.pillar) + "&title=eq." + e(x.title) +
+      (x.category ? "&category=eq." + e(x.category) : "&category=is.null");
+  const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + q + "&select=*", { headers: HDR() });
+  const j = await r.json();
+  if (!r.ok || j.length !== 1) throw new Error("Baris tidak ditemukan atau ganda.");
+  return j[0];
+}
+
+function normJudul(s){
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[-\u2010-\u2015\u2212]/g, "")
+    .replace(/\s+/g, "");
+}
+
+async function cariDuplikat(pilar, judul, idAbaikan){
+  const r = await fetch(
+    SUPABASE_URL + "/rest/v1/" + TABLE + "?select=id,title&pillar=eq." + encodeURIComponent(pilar) + "&limit=5000",
+    { headers: HDR() }
+  );
+  if (!r.ok) throw new Error("Gagal mengecek data yang sudah ada.");
+  const rows = await r.json();
+  const target = normJudul(judul);
+  return rows.find(function(row){
+    return String(row.id) !== String(idAbaikan) && normJudul(row.title) === target;
+  }) || null;
+}
+
+function formAdmin(x){
+  const wrap = document.createElement("div");
+  wrap.className = "mback";
+  wrap.style.overflowY = "auto";
+  const card = document.createElement("div");
+  card.className = "mcard";
+  card.style.maxWidth = "520px";
+  const fld = "width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font:inherit;font-size:16px";
+  card.innerHTML =
+    '<h3></h3>' +
+    '<label>Pilar</label><select id="fP" style="' + fld + '"><option>Spesifikasi</option><option>VAS</option><option>BlibliCare+</option></select>' +
+    '<label>Kategori</label><input id="fC">' +
+    '<label>Judul</label><input id="fT">' +
+    '<label>Isi</label><textarea id="fI" rows="9" style="' + fld + '"></textarea>' +
+    '<label>Kata kunci (pisahkan dengan koma)</label><input id="fK">' +
+    '<p class="merr" id="fE"></p>' +
+    '<div class="mrow"><button type="button" id="fX">Batal</button><button type="button" class="go" id="fS">Simpan</button></div>';
+  wrap.append(card);
+  document.body.append(wrap);
+  card.querySelector("h3").textContent = x ? "Edit data" : "Tambah data";
+  const g = function(id){ return card.querySelector("#" + id); };
+  if (x){
+    g("fP").value = x.pillar; g("fC").value = x.category || "";
+    g("fT").value = x.title; g("fI").value = x.content || "";
+    g("fK").value = x.keywords || "";
+  }
+  g("fX").onclick = function(){ wrap.remove(); };
+
+  // ----- Keterangan otomatis saat mengisi kolom Judul -----
+  const fT = g("fT");
+  const ket = document.createElement("div");
+  ket.style.cssText = "font-size:.85rem;margin:6px 2px 0;display:none";
+  fT.after(ket);
+  let ketTimer, ketSeq = 0;
+  async function cekJudul(){
+    const mine = ++ketSeq;
+    const j = fT.value.trim();
+    if (!j){ ket.style.display = "none"; return; }
+    try{
+      const dup = await cariDuplikat(g("fP").value, j, x ? x.id : null);
+      if (mine !== ketSeq) return;
+      if (dup){
+        ket.textContent = "⚠️ Sudah ada: \"" + dup.title + "\" di pilar " + g("fP").value + ".";
+        ket.style.color = "#f59e0b";
+      } else {
+        ket.textContent = "✓ Judul belum ada, aman dipakai.";
+        ket.style.color = "#22c55e";
+      }
+      ket.style.display = "block";
+    }catch(e){ ket.style.display = "none"; }
+  }
+  fT.addEventListener("input", function(){ clearTimeout(ketTimer); ketTimer = setTimeout(cekJudul, 400); });
+  g("fP").addEventListener("change", cekJudul);
+
+  g("fS").onclick = async function(){
+    const d = {
+      pillar: g("fP").value,
+      category: g("fC").value.trim() || null,
+      title: g("fT").value.trim(),
+      content: g("fI").value,
+      keywords: g("fK").value.trim() || null
+    };
+    g("fE").textContent = "";
+    if (!d.title){ g("fE").textContent = "Judul wajib diisi."; return; }
+    g("fS").disabled = true; g("fS").textContent = "Menyimpan…";
+    try{
+      const dup = await cariDuplikat(d.pillar, d.title, x ? x.id : null);
+      if (dup){
+        g("fE").textContent = "Ditolak: \"" + dup.title + "\" sudah ada di pilar " + d.pillar + ". Ubah judulnya atau edit data yang lama.";
+        g("fS").disabled = false; g("fS").textContent = "Simpan";
+        return;
+      }
+      if (x) await tulis("PATCH", "?id=eq." + encodeURIComponent(x.id), d);
+      else await tulis("POST", "", Object.assign({}, d, { is_active: true }));
+      wrap.remove();
+      if (x) history.back(); else search();
+    }catch(e){
+      g("fE").textContent = "Gagal menyimpan: " + e.message;
+      g("fS").disabled = false; g("fS").textContent = "Simpan";
+    }
+  };
+}
+
+const fab = document.createElement("button");
+fab.type = "button";
+fab.textContent = "+ Tambah";
+fab.hidden = true;
+fab.style.cssText = "position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;padding:14px 20px;border-radius:999px;border:0;background:#16a34a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)";
+fab.onclick = function(){ formAdmin(null); };
+document.body.append(fab);
+
+setInterval(function(){
+  const on = !!adm();
+  fab.hidden = !on;
+  stat.hidden = !on || inDetail;
+  if (on && !statLoaded){ statLoaded = true; muatStat(); }
+  if (!on) statLoaded = false;
+}, 500);
+
+updateClear();
+search();
+
+var _c = document.createElement("script"); _c.src = "camera.js"; document.body.append(_c);
+var _k = document.createElement("script"); _k.src = "kategori.js"; document.body.append(_k);
