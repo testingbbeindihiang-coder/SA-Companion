@@ -185,6 +185,34 @@ function showDetail(x){
   p.textContent = x.content;
 
   el.append(m, h, p);
+
+  if (x.pillar === "Spesifikasi"){
+    const bs = document.createElement("button");
+    bs.type = "button";
+    bs.className = "kembali";
+    bs.style.cssText = "display:block;width:100%;margin:12px 0 0;text-align:center";
+    bs.textContent = "📋 Salin spesifikasi";
+    bs.addEventListener("click", async function(){
+      const teks = x.title + "\n\n" + (x.content || "").replace(/^\s*SPESIFIKASI\s*/i, "").trim();
+      let ok = false;
+      try{
+        await navigator.clipboard.writeText(teks);
+        ok = true;
+      }catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = teks;
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.append(ta);
+        ta.select();
+        try{ ok = document.execCommand("copy"); }catch(_){}
+        ta.remove();
+      }
+      bs.textContent = ok ? "✓ Tersalin" : "Gagal menyalin";
+      setTimeout(function(){ bs.textContent = "📋 Salin spesifikasi"; }, 2000);
+    });
+    el.append(bs);
+  }
+
   $res.append(back);
 
   if (adm()){
