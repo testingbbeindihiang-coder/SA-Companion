@@ -326,6 +326,29 @@ document.getElementById("topik").addEventListener("click", function(e){
 })();
 </script>
 <script>
+/* Warna otomatis per subkategori */
+(function(){
+  var box = document.getElementById("results");
+  var baku = ["Spesifikasi", "VAS", "BlibliCare+"];
+  function warna(){
+    box.querySelectorAll(".item").forEach(function(el){
+      if (baku.indexOf(el.dataset.p) > -1) return;
+      var meta = el.querySelector(".meta");
+      if (!meta) return;
+      var teks = meta.textContent.split(" / ").pop().trim().toLowerCase();
+      if (!teks || el.dataset.w === teks) return;
+      var h = 0;
+      for (var i = 0; i < teks.length; i++) h = (h * 31 + teks.charCodeAt(i)) % 360;
+      el.dataset.w = teks;
+      el.style.setProperty("--pc", "hsl(" + h + " 75% 58%)");
+      el.style.setProperty("--pcbg", "hsl(" + h + " 80% 55% / .22)");
+    });
+  }
+  new MutationObserver(warna).observe(box, { childList: true, subtree: true });
+  warna();
+})();
+</script>
+<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js');
