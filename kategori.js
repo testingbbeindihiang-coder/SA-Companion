@@ -3,7 +3,14 @@
   st.textContent =
     ".kat-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;-webkit-overflow-scrolling:touch}" +
     ".kat-chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}" +
-    ".kat-chip[aria-pressed=true]{background:#0095DA;border-color:#0095DA;color:#fff}";
+    ".kat-chip[aria-pressed=true]{background:#0095DA;border-color:#0095DA;color:#fff}" +
+    ".item.ringkas{display:flex;flex-direction:column}" +
+    ".item.ringkas .meta{display:block;width:fit-content;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".item.ringkas h2{font-size:.95rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}" +
+    ".item.ringkas.kecil h2{min-height:3.9em}" +
+    ".item.ringkas p{line-height:1.45;-webkit-line-clamp:2}" +
+    ".item.ringkas.kecil p{min-height:2.9em}" +
+    ".item.ringkas .lihat{margin-top:auto;padding-top:6px}";
   document.head.append(st);
 
   var WARNA = {
@@ -21,6 +28,20 @@
     return (x.category || "").trim() || "Tanpa kategori";
   }
 
+  function rapikanKartu(data){
+    var arts = $res.querySelectorAll("article.item.ringkas");
+    var lebar = $res.clientWidth;
+    data.forEach(function(x, i){
+      var el = arts[i];
+      if (!el) return;
+      var m = el.querySelector(".meta");
+      if (m && x.category && String(x.pillar || "").length > 12) m.textContent = x.category;
+      var l = el.querySelector(".lihat");
+      if (l) l.textContent = "Lihat ›";
+      el.classList.toggle("kecil", el.offsetWidth < lebar * 0.7);
+    });
+  }
+
   var asli = render;
   var aktif = "";
   var dataSblm = null;
@@ -28,6 +49,7 @@
   render = function(data){
     asli(data);
     if (!data || !data.length) return;
+    rapikanKartu(data);
     if (data !== dataSblm){ aktif = ""; dataSblm = data; }
 
     var arts = Array.prototype.slice.call($res.querySelectorAll("article.item.ringkas"));
