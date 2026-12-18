@@ -5,7 +5,9 @@
     ".kat-chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}" +
     ".kat-chip[aria-pressed=true]{background:#0095DA;border-color:#0095DA;color:#fff}" +
     ".item.ringkas{display:flex;flex-direction:column}" +
-    ".item.ringkas .meta{display:block;width:fit-content;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".item.ringkas .meta{display:inline-flex;align-items:flex-start;gap:6px;width:fit-content;max-width:100%;box-sizing:border-box;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;letter-spacing:.03em}" +
+    ".item.ringkas .meta .kat-ik{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    ".item.ringkas .meta .kat-tx{min-width:0;overflow-wrap:anywhere}" +
     ".item.ringkas h2{font-size:.95rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}" +
     ".item.ringkas.kecil h2{min-height:3.9em}" +
     ".item.ringkas p{line-height:1.45;-webkit-line-clamp:2}" +
@@ -13,6 +15,9 @@
     ".item.ringkas .lihat{margin-top:auto;padding-top:6px}";
   document.head.append(st);
 
+  /* ===== WARNA =====
+     Warna manual (opsional). Kategori yang tidak ada di sini
+     otomatis dapat warna sendiri dari namanya. */
   var WARNA = {
     "tv": "#a78bfa",
     "kulkas": "#34d399",
@@ -21,9 +26,58 @@
     "audio": "#f472b6",
     "laptop": "#facc15"
   };
-  function warna(kat){
-    return WARNA[String(kat || "").trim().toLowerCase()] || "#4db8f0";
+  function hueDari(s){
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++){
+      h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    }
+    return (h >>> 0) % 360;
   }
+  function warna(kat){
+    var k = String(kat || "").trim().toLowerCase() || "tanpa kategori";
+    if (WARNA[k]) return WARNA[k];
+    return "hsl(" + hueDari(k) + " 85% 70%)";
+  }
+
+  /* ===== IKON =====
+     Daftar manual: kata kunci -> ikon. Urutan penting: yang atas dicek dulu.
+     Kategori yang tidak cocok dengan daftar memakai ikon default (label). */
+  var IKON = [
+    { cari: ["kulkas", "freezer", "lemari es"], svg: '<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>' },
+    { cari: ["mesin cuci"], svg: '<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h.01"/>' },
+    { cari: ["ac", "air conditioner", "pendingin ruangan"], svg: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>' },
+    { cari: ["tv", "televisi", "layar"], svg: '<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M17 2l-5 5-5-5"/>' },
+    { cari: ["audio", "speaker", "soundbar", "headphone"], svg: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>' },
+    { cari: ["laptop", "gaming", "notebook"], svg: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>' },
+    { cari: ["microwave"], svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18 9h.01M18 13h.01"/>' },
+    { cari: ["kompor", "gas"], svg: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
+    { cari: ["perbandingan", "banding"], svg: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>' },
+    { cari: ["tips", "trik"], svg: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>' },
+    { cari: ["vas", "blibli care", "blublicare", "garansi"], svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+    { cari: ["teknologi", "terminologi", "fitur"], svg: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>' }
+  ];
+  var IKON_DEFAULT = '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
+
+  function cocokKata(teks, kata){
+    var aman = kata.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^a-z0-9])" + aman + "([^a-z0-9]|$)").test(teks);
+  }
+  function ikonSvg(kat){
+    var t = String(kat || "").toLowerCase();
+    var path = IKON_DEFAULT;
+    for (var i = 0; i < IKON.length; i++){
+      var ada = IKON[i].cari.some(function(k){ return cocokKata(t, k); });
+      if (ada){ path = IKON[i].svg; break; }
+    }
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("class", "kat-ik");
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML = path;
+    return s;
+  }
+
   function namaKat(x){
     return (x.category || "").trim() || "Tanpa kategori";
   }
@@ -64,6 +118,12 @@
         var m = el.querySelector(".meta");
         if (m){
           var w = warna(x.category);
+          var teks = m.textContent;
+          m.textContent = "";
+          var tx = document.createElement("span");
+          tx.className = "kat-tx";
+          tx.textContent = teks;
+          m.append(ikonSvg(namaKat(x)), tx);
           m.style.color = w;
           m.style.background = "color-mix(in srgb," + w + " 16%, transparent)";
         }
