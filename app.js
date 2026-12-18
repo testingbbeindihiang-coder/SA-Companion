@@ -393,13 +393,42 @@ async function tulis(method, query, body){
 
 async function ambilBaris(x){
   const e = encodeURIComponent;
-  const q = x.id
-    ? "?id=eq." + e(x.id)
-    : "?pillar=eq." + e(x.pillar) + "&title=eq." + e(x.title) +
-      (x.category ? "&category=eq." + e(x.category) : "&category=is.null");
-  const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + q + "&select=*", { headers: HDR() });
-  const j = await r.json();
-  if (!r.ok || j.length !== 1) throw new Error("Baris tidak ditemukan atau ganda.");
+  async function ambil(q){
+    const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + q + "&select=*", { headers: HDR() });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j && j.message) || ("Error " + r.status));
+    return j;
+  }
+
+  let j = [];
+
+  // 1) Cari lewat id kalau ada
+  if (x.id) j = await ambil("?id=eq." + e(x.id));
+
+  // 2) Cari lewat pilar + judul (kategori tidak dipakai supaya tidak gagal)
+  if (j.length !== 1){
+    j = await ambil("?pillar=eq." + e(x.pillar) + "&title=eq." + e(x.title));
+
+    // Kalau ada kembar, pilih yang kategorinya sama, lalu yang isinya sama
+    if (j.length > 1 && x.category){
+      const f = j.filter(function(r){ return (r.category || "") === x.category; });
+      if (f.length) j = f;
+    }
+    if (j.length > 1){
+      const f = j.filter(function(r){ return r.content === x.content; });
+      if (f.length) j = f;
+    }
+  }
+
+  // 3) Cadangan: cocokkan judul tanpa peduli spasi / huruf besar / tanda hubung
+  if (j.length === 0){
+    const semua = await ambil("?pillar=eq." + e(x.pillar) + "&limit=5000");
+    const target = normJudul(x.title);
+    j = semua.filter(function(r){ return normJudul(r.title) === target; });
+  }
+
+  if (j.length !== 1)
+    throw new Error("Baris tidak ditemukan atau ganda (ditemukan " + j.length + ").");
   return j[0];
 }
 
