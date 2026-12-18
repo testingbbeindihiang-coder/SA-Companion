@@ -86,3 +86,56 @@
     terapkan();
   };
 })();
+
+/* ===== Kategori tambahan: Tips & Trik Sales, Teknologi & Terminologi Produk ===== */
+(function(){
+  var BARU = [
+    {
+      nama: "Tips & Trik Sales",
+      warna: "#8b5cf6",
+      bg: "rgba(139,92,246,.20)",
+      ikon: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>'
+    },
+    {
+      nama: "Teknologi & Terminologi Produk",
+      warna: "#e11d48",
+      bg: "rgba(225,29,72,.18)",
+      ikon: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>'
+    }
+  ];
+
+  var gaya = document.createElement("style");
+  gaya.textContent = BARU.map(function(b){
+    return '.item[data-p="' + b.nama + '"]{--pc:' + b.warna + ';--pcbg:' + b.bg + '}';
+  }).join("");
+  document.head.append(gaya);
+
+  var chips = document.getElementById("chips");
+  if (chips){
+    BARU.forEach(function(b){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.dataset.p = b.nama;
+      btn.setAttribute("aria-pressed", "false");
+      btn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + b.ikon + '</svg>';
+      btn.append(document.createTextNode(b.nama));
+      chips.append(btn);
+    });
+  }
+
+  if (typeof formAdmin === "function"){
+    var asliForm = formAdmin;
+    formAdmin = function(x){
+      asliForm(x);
+      var sel = document.getElementById("fP");
+      if (!sel) return;
+      BARU.forEach(function(b){
+        var o = document.createElement("option");
+        o.textContent = b.nama;
+        sel.append(o);
+      });
+      if (x) sel.value = x.pillar;
+    };
+  }
+})();
