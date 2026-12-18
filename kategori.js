@@ -5,9 +5,9 @@
     ".kat-chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}" +
     ".kat-chip[aria-pressed=true]{background:#0095DA;border-color:#0095DA;color:#fff}" +
     ".item.ringkas{display:flex;flex-direction:column}" +
-    ".item.ringkas .meta{display:inline-flex;align-items:flex-start;gap:6px;width:fit-content;max-width:100%;box-sizing:border-box;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;letter-spacing:.03em}" +
-    ".item.ringkas .meta .kat-ik{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-    ".item.ringkas .meta .kat-tx{min-width:0;overflow-wrap:anywhere}" +
+    ".item.ringkas .meta{display:inline-flex !important;align-items:flex-start;gap:6px;width:fit-content;max-width:100%;box-sizing:border-box;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.3 !important;letter-spacing:.04em !important;font-size:.72rem !important;padding:5px 10px !important}" +
+    ".item.ringkas .meta .kat-ik{flex:none;width:14px;height:14px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    ".item.ringkas .meta .kat-tx{min-width:0;word-break:normal;overflow-wrap:break-word}" +
     ".item.ringkas h2{font-size:.95rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}" +
     ".item.ringkas.kecil h2{min-height:3.9em}" +
     ".item.ringkas p{line-height:1.45;-webkit-line-clamp:2}" +
@@ -16,27 +16,41 @@
   document.head.append(st);
 
   /* ===== WARNA =====
-     Warna manual (opsional). Kategori yang tidak ada di sini
-     otomatis dapat warna sendiri dari namanya. */
-  var WARNA = {
-    "tv": "#a78bfa",
-    "kulkas": "#34d399",
-    "mesin cuci": "#fb923c",
-    "ac": "#22d3ee",
-    "audio": "#f472b6",
-    "laptop": "#facc15"
-  };
-  function hueDari(s){
+     Dicocokkan lewat kata kunci di nama kategori (urutan atas dicek dulu).
+     Kategori yang tidak cocok memakai palet cadangan (dipilih dari nama). */
+  var WARNA = [
+    { cari: ["perbandingan", "banding"], w: "#60a5fa" },
+    { cari: ["tips", "trik"], w: "#c084fc" },
+    { cari: ["kulkas", "freezer", "lemari es"], w: "#34d399" },
+    { cari: ["mesin cuci"], w: "#fb923c" },
+    { cari: ["ac", "air conditioner"], w: "#22d3ee" },
+    { cari: ["tv", "televisi", "layar"], w: "#a78bfa" },
+    { cari: ["audio", "speaker", "soundbar", "headphone"], w: "#f472b6" },
+    { cari: ["laptop", "gaming", "notebook"], w: "#facc15" },
+    { cari: ["microwave"], w: "#f87171" },
+    { cari: ["kompor", "gas"], w: "#fb7185" },
+    { cari: ["vas", "blibli care", "garansi"], w: "#2dd4bf" }
+  ];
+  var CADANGAN = ["#38bdf8", "#a3e635", "#e879f9", "#fbbf24", "#4ade80", "#f97316", "#818cf8", "#f43f5e", "#14b8a6", "#d946ef"];
+
+  function cocokKata(teks, kata){
+    var aman = kata.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^a-z0-9])" + aman + "([^a-z0-9]|$)").test(teks);
+  }
+  function hashAngka(s){
     var h = 2166136261;
     for (var i = 0; i < s.length; i++){
       h = Math.imul(h ^ s.charCodeAt(i), 16777619);
     }
-    return (h >>> 0) % 360;
+    return h >>> 0;
   }
   function warna(kat){
     var k = String(kat || "").trim().toLowerCase() || "tanpa kategori";
-    if (WARNA[k]) return WARNA[k];
-    return "hsl(" + hueDari(k) + " 85% 70%)";
+    for (var i = 0; i < WARNA.length; i++){
+      var ada = WARNA[i].cari.some(function(c){ return cocokKata(k, c); });
+      if (ada) return WARNA[i].w;
+    }
+    return CADANGAN[hashAngka(k) % CADANGAN.length];
   }
 
   /* ===== IKON =====
@@ -53,15 +67,11 @@
     { cari: ["kompor", "gas"], svg: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
     { cari: ["perbandingan", "banding"], svg: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>' },
     { cari: ["tips", "trik"], svg: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>' },
-    { cari: ["vas", "blibli care", "blublicare", "garansi"], svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+    { cari: ["vas", "blibli care", "garansi"], svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
     { cari: ["teknologi", "terminologi", "fitur"], svg: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>' }
   ];
   var IKON_DEFAULT = '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
 
-  function cocokKata(teks, kata){
-    var aman = kata.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp("(^|[^a-z0-9])" + aman + "([^a-z0-9]|$)").test(teks);
-  }
   function ikonSvg(kat){
     var t = String(kat || "").toLowerCase();
     var path = IKON_DEFAULT;
@@ -125,7 +135,8 @@
           tx.textContent = teks;
           m.append(ikonSvg(namaKat(x)), tx);
           m.style.color = w;
-          m.style.background = "color-mix(in srgb," + w + " 16%, transparent)";
+          m.style.background = "color-mix(in srgb," + w + " 24%, transparent)";
+          m.style.border = "1px solid color-mix(in srgb," + w + " 45%, transparent)";
         }
       }
     });
