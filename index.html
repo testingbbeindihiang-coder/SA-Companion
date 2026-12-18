@@ -45,17 +45,25 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 .search svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 /* FILTER */
-.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 16px;border-bottom:1px solid var(--line)}
 #chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 #chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;box-shadow:var(--shadow);transition:scale .2s var(--ease),background .25s,color .25s}
 .chip:active{scale:.96}
 .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:650;box-shadow:0 8px 20px -8px var(--accent)}
-.tlabel{margin:14px 0 8px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
-#topik{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.topik{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.88rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:scale .2s var(--ease)}
+
+/* HALAMAN AWAL: TOPIK CEPAT (BENTO) */
+#home{display:none;margin-bottom:8px}
+body.home #home{display:block}
+body.home #results .empty{display:none}
+.tlabel{margin:2px 0 10px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+#topik{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.topik{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:136px;padding:16px;border-radius:24px;border:1px solid var(--line);background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--c) 24%,transparent),transparent 65%),var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:scale .25s var(--ease)}
 .topik:active{scale:.97}
-.topik .ic{width:32px;height:32px;padding:7px;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.topik:nth-child(1),.topik:nth-child(4){grid-column:1/-1;min-height:116px}
+.topik .ic{width:42px;height:42px;padding:10px;border-radius:14px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.topik b{display:block;margin-top:14px;font-size:1.05rem;letter-spacing:-.01em}
+.topik small{display:block;margin-top:2px;font-size:.76rem;color:var(--sub)}
 .t1{--c:var(--t1)}.t2{--c:var(--t2)}.t3{--c:var(--t3)}.t4{--c:var(--t4)}
 
 /* MATERI (BENTO) */
@@ -98,7 +106,7 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 </head>
-<body>
+<body class="home">
 
 <header class="hero">
   <button type="button" class="adminbtn" id="adminBtn" aria-label="Login admin">
@@ -125,16 +133,18 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
     <button class="chip" data-p="VAS" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg>VAS</button>
     <button class="chip" data-p="BlibliCare+" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>BlibliCare+</button>
   </div>
-  <p class="tlabel">Topik cepat</p>
-  <div id="topik">
-    <button class="topik t1" data-p="VAS" data-k="instalasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg>Instalasi</button>
-    <button class="topik t2" data-p="VAS" data-k="trade-in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/></svg>Trade-in</button>
-    <button class="topik t3" data-p="VAS" data-k="pengiriman"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3V6a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h5l3 5"/></svg>Pengiriman</button>
-    <button class="topik t4" data-p="BlibliCare+" data-k="klaim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 15l2 2 4-4"/></svg>Klaim</button>
-  </div>
 </div>
 
 <main>
+  <section id="home" aria-label="Topik cepat">
+    <p class="tlabel">Topik cepat</p>
+    <div id="topik">
+      <button class="topik t1" data-p="VAS" data-k="instalasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg><span><b>Instalasi</b><small>Materi VAS</small></span></button>
+      <button class="topik t2" data-p="VAS" data-k="trade-in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/></svg><span><b>Trade-in</b><small>Materi VAS</small></span></button>
+      <button class="topik t3" data-p="VAS" data-k="pengiriman"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3V6a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h5l3 5"/></svg><span><b>Pengiriman</b><small>Materi VAS</small></span></button>
+      <button class="topik t4" data-p="BlibliCare+" data-k="klaim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 15l2 2 4-4"/></svg><span><b>Klaim</b><small>Materi BlibliCare+</small></span></button>
+    </div>
+  </section>
   <div id="status" role="status"></div>
   <div id="results"></div>
 </main>
@@ -179,6 +189,26 @@ document.getElementById("topik").addEventListener("click", function(e){
   q.dispatchEvent(new Event("input"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+</script>
+<script>
+/* Halaman awal tampil saat kolom cari kosong dan tidak ada filter aktif */
+(function(){
+  var q = document.getElementById("q");
+  var chips = document.getElementById("chips");
+  var res = document.getElementById("results");
+  function sync(){
+    var ada = q.value.trim().length > 0 || !!document.querySelector('.chip[aria-pressed="true"]');
+    var sebelumnya = document.body.classList.contains("home");
+    document.body.classList.toggle("home", !ada);
+    if (!ada && !sebelumnya && window.SA_homeIn) window.SA_homeIn();
+  }
+  q.addEventListener("input", sync);
+  q.addEventListener("search", sync);
+  chips.addEventListener("click", function(){ setTimeout(sync, 0); });
+  new MutationObserver(sync).observe(chips, { attributes: true, subtree: true, attributeFilter: ["aria-pressed"] });
+  new MutationObserver(sync).observe(res, { childList: true });
+  sync();
+})();
 </script>
 <script>
 (function(){
@@ -282,7 +312,11 @@ document.getElementById("topik").addEventListener("click", function(e){
     if (!list.length) return;
     M.animate(list, { opacity: [0, 1], y: [y, 0] }, { duration: 0.6, delay: M.stagger(gap), ease: ease });
   }
-  run([].slice.call(document.querySelectorAll(".chip,.topik")), 14, 0.05);
+  window.SA_homeIn = function(){
+    run([].slice.call(document.querySelectorAll(".topik")), 22, 0.07);
+  };
+  run([].slice.call(document.querySelectorAll(".chip")), 14, 0.05);
+  window.SA_homeIn();
   var box = document.getElementById("results");
   new MutationObserver(function(){
     var fresh = [].slice.call(box.querySelectorAll(".item,.empty,.kembali")).filter(function(n){ return !n.dataset.m; });
