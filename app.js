@@ -556,3 +556,4 @@ search();
 
 var _c = document.createElement("script"); _c.src = "camera.js"; document.body.append(_c);
 var _k = document.createElement("script"); _k.src = "kategori.js?v=6"; document.body.append(_k);
+var _f = document.createElement("script"); _f.src = "foto.js"; document.body.append(_f);
