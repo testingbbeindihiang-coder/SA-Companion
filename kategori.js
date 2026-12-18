@@ -15,6 +15,13 @@
     ".item.ringkas .lihat{margin-top:auto;padding-top:6px}";
   document.head.append(st);
 
+  /* ===== PENGECUALIAN WARNA =====
+     Pilar di bawah ini tidak diberi warna kategori (ikon tetap tampil). */
+  var TANPA_WARNA = ["vas", "bliblicare+"];
+  function tanpaWarna(pilar){
+    return TANPA_WARNA.indexOf(String(pilar || "").trim().toLowerCase()) >= 0;
+  }
+
   /* ===== WARNA =====
      Dicocokkan lewat kata kunci di nama kategori (urutan atas dicek dulu).
      Kategori yang tidak cocok memakai palet cadangan (dipilih dari nama). */
@@ -127,16 +134,18 @@
         el.dataset.kat = k;
         var m = el.querySelector(".meta");
         if (m){
-          var w = warna(x.category);
           var teks = m.textContent;
           m.textContent = "";
           var tx = document.createElement("span");
           tx.className = "kat-tx";
           tx.textContent = teks;
           m.append(ikonSvg(namaKat(x)), tx);
-          m.style.color = w;
-          m.style.background = "color-mix(in srgb," + w + " 24%, transparent)";
-          m.style.border = "1px solid color-mix(in srgb," + w + " 45%, transparent)";
+          if (!tanpaWarna(x.pillar)){
+            var w = warna(x.category);
+            m.style.color = w;
+            m.style.background = "color-mix(in srgb," + w + " 24%, transparent)";
+            m.style.border = "1px solid color-mix(in srgb," + w + " 45%, transparent)";
+          }
         }
       }
     });
