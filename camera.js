@@ -21,7 +21,6 @@
   fi.setAttribute("capture", "environment");
   fi.hidden = true;
   document.body.append(fi);
-  cam.addEventListener("click", function(){ fi.value = ""; fi.click(); });
 
   var tessP = null;
   function muatTesseract(){
@@ -36,19 +35,52 @@
     return tessP;
   }
 
+  /* Mesin OCR dibuat sekali lalu dipakai ulang untuk semua scan */
+  var workerP = null;
+  var onProg = null;
+  function siapkanWorker(){
+    if (!workerP){
+      workerP = muatTesseract().then(function(T){
+        return T.createWorker("eng", 1, {
+          logger: function(m){ if (onProg) onProg(m); }
+        });
+      }).catch(function(e){
+        workerP = null;
+        throw e;
+      });
+    }
+    return workerP;
+  }
+
+  /* Mulai siapkan mesin begitu tombol kamera diketuk, selama pengguna memotret */
+  cam.addEventListener("click", function(){
+    siapkanWorker().catch(function(){});
+    fi.value = "";
+    fi.click();
+  });
+
   function siapkanGambar(file){
     return new Promise(function(ok, gagal){
       var url = URL.createObjectURL(file);
       var im = new Image();
       im.onload = function(){
-        var sk = Math.min(1, 1800 / Math.max(im.width, im.height));
+        var sk = Math.min(1, 1200 / Math.max(im.width, im.height));
         var c = document.createElement("canvas");
         c.width = Math.round(im.width * sk);
         c.height = Math.round(im.height * sk);
-        var x = c.getContext("2d");
-        x.filter = "grayscale(1) contrast(1.4)";
+        var x = c.getContext("2d", { willReadFrequently: true });
         x.drawImage(im, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
+        /* Hitam-putih + kontras dihitung manual agar jalan di semua browser (termasuk Safari) */
+        var d = x.getImageData(0, 0, c.width, c.height);
+        var p = d.data;
+        for (var i = 0; i < p.length; i += 4){
+          var g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+          g = (g - 128) * 1.4 + 128;
+          g = g < 0 ? 0 : (g > 255 ? 255 : g);
+          p[i] = p[i + 1] = p[i + 2] = g;
+        }
+        x.putImageData(d, 0, 0);
         ok(c);
       };
       im.onerror = function(){ URL.revokeObjectURL(url); gagal(new Error("Foto tidak bisa dibuka")); };
@@ -95,30 +127,36 @@
     var mine = ++seq;
     cam.disabled = true;
     $res.replaceChildren();
-    $status.textContent = "Membaca label…";
+    $status.textContent = "Menyiapkan pembaca label…";
     try{
-      var T = await muatTesseract();
       var canvas = await siapkanGambar(f);
-      var out = await T.recognize(canvas, "eng", {
-        logger: function(m){
-          if (m.status === "recognizing text" && mine === seq)
-            $status.textContent = "Membaca label… " + Math.round(m.progress * 100) + "%";
-        }
-      });
+      var w = await siapkanWorker();
       if (mine !== seq) return;
-      var kand = kandidat(out.data.text || "");
+      $status.textContent = "Membaca label…";
+      onProg = function(m){
+        if (m.status === "recognizing text" && mine === seq)
+          $status.textContent = "Membaca label… " + Math.round(m.progress * 100) + "%";
+      };
+      var out = await w.recognize(canvas);
+      onProg = null;
+      if (mine !== seq) return;
+      var kand = kandidat((out.data && out.data.text) || "");
       if (!kand.length){
         $status.textContent = "Kode model tidak terbaca. Coba foto lebih dekat, tegak lurus, tanpa pantulan cahaya.";
         return;
       }
-      for (var i = 0; i < Math.min(4, kand.length); i++){
-        $status.textContent = "Mencari " + kand[i] + "…";
-        var data = await rpc(kand[i]);
-        if (mine !== seq) return;
-        if (data.length){
-          $q.value = kand[i];
+      /* Cari sampai 4 kandidat sekaligus (paralel), pakai yang pertama berhasil menurut urutan skor */
+      var top = kand.slice(0, 4);
+      $status.textContent = "Mencari " + top[0] + "…";
+      var semua = await Promise.all(top.map(function(k){
+        return rpc(k).catch(function(){ return []; });
+      }));
+      if (mine !== seq) return;
+      for (var i = 0; i < top.length; i++){
+        if (semua[i] && semua[i].length){
+          $q.value = top[i];
           updateClear();
-          render(data);
+          render(semua[i]);
           return;
         }
       }
@@ -129,6 +167,7 @@
     }catch(e){
       if (mine === seq) $status.textContent = "Gagal scan: " + e.message;
     }finally{
+      onProg = null;
       cam.disabled = false;
     }
   });
