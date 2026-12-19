@@ -185,6 +185,27 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 
 <script src="app.js"></script>
 <script>
+/* Urutan tombol filter: Spesifikasi, Teknologi, Tips & Trik, VAS, BlibliCare+ */
+(function(){
+  var c = document.getElementById("chips");
+  if (!c) return;
+  var urut = ["Spesifikasi", "Teknologi & Terminologi Produk", "Tips & Trik Sales", "VAS", "BlibliCare+"];
+  function posisi(t){
+    var i = urut.indexOf(t.dataset.p);
+    return i < 0 ? urut.length : i;
+  }
+  function atur(){
+    var tombol = [].slice.call(c.querySelectorAll(".chip"));
+    var baru = tombol.slice().sort(function(a, b){ return posisi(a) - posisi(b); });
+    var sama = baru.every(function(t, i){ return t === tombol[i]; });
+    if (sama) return;
+    baru.forEach(function(t){ c.appendChild(t); });
+  }
+  new MutationObserver(atur).observe(c, { childList: true });
+  atur();
+})();
+</script>
+<script>
 document.getElementById("topik").addEventListener("click", function(e){
   var b = e.target.closest("button[data-k]");
   if (!b) return;
