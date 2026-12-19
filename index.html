@@ -147,7 +147,10 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .prod small{display:block;margin-top:2px;font-size:.76rem;font-weight:500;color:var(--sub)}
 .prod:nth-child(1) .ic{width:50px;height:50px;padding:12px;border-radius:16px}
 .prod:nth-child(1) b{font-size:1.2rem}
-.p1{--c:#0777b8}.p2{--c:#6d28d9}.p3{--c:#0d9488}
+.p1{--c:#0777b8}.p2{--c:#6d28d9}.p3{--c:#0d9488}.p4{--c:#d97706}
+.prod.info{cursor:default;border-style:dashed}
+.prod.info:active{scale:1}
+.prod.info small{display:block}
 /* RINGKAS: beranda tidak terlalu panjang */
 #produk{gap:10px;margin-bottom:16px}
 .prod{min-height:70px;padding:12px 14px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;border-radius:20px}
@@ -250,6 +253,7 @@ body.home #topik{margin-bottom:0}
       <button type="button" class="prod p1" data-k="kulkas" data-nama="Kulkas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 10h12M9 6v1.5M9 13v3"/></svg><span><b>Kulkas</b><small>Spesifikasi &amp; teknologi</small></span></button>
       <button type="button" class="prod p2" data-k="tv" data-nama="TV"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>TV</b><small>Spesifikasi &amp; teknologi</small></span></button>
       <button type="button" class="prod p3" data-k="mesin cuci" data-nama="Mesin Cuci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4.5"/><path d="M8 6h.01M11 6h.01"/></svg><span><b>Mesin Cuci</b><small>Spesifikasi &amp; teknologi</small></span></button>
+      <div class="prod p4 info" role="note"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span><b>Produk lain?</b><small>Cari lewat kolom pencarian di atas, contoh: microwave, AC, dispenser</small></span></div>
     </div>
     <p class="tlabel">Layanan</p>
     <div id="topik">
@@ -573,7 +577,7 @@ body.home #topik{margin-bottom:0}
   };
 
   var chips = [].slice.call(document.querySelectorAll(".chip"));
-  var topik = [].slice.call(document.querySelectorAll(".topik,.prod"));
+  var topik = [].slice.call(document.querySelectorAll(".topik,.prod:not(.info)"));
   run(chips, 14, 0.05);
   window.SA_homeIn();
   pasangHover(chips, 2);
