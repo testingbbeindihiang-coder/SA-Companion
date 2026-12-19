@@ -137,6 +137,22 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .plist li{margin:0 0 8px}
 .pnote{margin:10px 0 0;font-size:.8rem;color:var(--sub)}
 .tdesc{margin:10px 0 0;font-size:.92rem}
+/* TOPIK PRODUK */
+#produk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.prod{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:112px;padding:16px;border-radius:24px;border:1px solid var(--line);background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--c) 24%,transparent),transparent 65%),var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:scale .25s var(--ease)}
+.prod:active{scale:.97}
+.prod:nth-child(1){grid-row:span 2;min-height:236px}
+.prod .ic{width:42px;height:42px;padding:10px;border-radius:14px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.prod b{display:block;font-size:1.05rem;letter-spacing:-.01em}
+.prod small{display:block;margin-top:2px;font-size:.76rem;font-weight:500;color:var(--sub)}
+.prod:nth-child(1) .ic{width:50px;height:50px;padding:12px;border-radius:16px}
+.prod:nth-child(1) b{font-size:1.2rem}
+.p1{--c:#0777b8}.p2{--c:#6d28d9}.p3{--c:#0d9488}
+.pilih{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pilih button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.pilih button:active{background:var(--tint)}
+.pilih .ic{width:22px;height:22px;color:var(--accent)}
+.pilih small{display:block;font-weight:500;font-size:.78rem;color:var(--sub)}
 #menuTema .sun{display:none}
 #menuTema.gelap .sun{display:block}
 #menuTema.gelap .moon{display:none}
@@ -205,7 +221,13 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 
 <main>
   <section id="home" aria-label="Topik cepat">
-    <p class="tlabel">Topik cepat</p>
+    <p class="tlabel">Produk</p>
+    <div id="produk">
+      <button type="button" class="prod p1" data-k="kulkas" data-nama="Kulkas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 10h12M9 6v1.5M9 13v3"/></svg><span><b>Kulkas</b><small>Spesifikasi &amp; teknologi</small></span></button>
+      <button type="button" class="prod p2" data-k="tv" data-nama="TV"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>TV</b><small>Spesifikasi &amp; teknologi</small></span></button>
+      <button type="button" class="prod p3" data-k="mesin cuci" data-nama="Mesin Cuci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4.5"/><path d="M8 6h.01M11 6h.01"/></svg><span><b>Mesin Cuci</b><small>Spesifikasi &amp; teknologi</small></span></button>
+    </div>
+    <p class="tlabel">Layanan</p>
     <div id="topik">
       <button class="topik t1" data-p="VAS" data-k="instalasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg><span><b>Instalasi</b><small>Materi VAS</small></span></button>
       <button class="topik t2" data-p="VAS" data-k="trade-in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/></svg><span><b>Trade-in</b><small>Materi VAS</small></span></button>
@@ -286,6 +308,26 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
   </div>
 </div>
 
+<div class="mback" id="pilihModal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="pilihTitle">
+    <h3 id="pilihTitle">Produk</h3>
+    <p class="msub">Mau lihat materi apa?</p>
+    <div class="pilih">
+      <button type="button" data-p="Spesifikasi">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <span>Spesifikasi<small>Tipe dan spesifikasi produk</small></span>
+      </button>
+      <button type="button" data-p="Teknologi & Terminologi Produk">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2"/></svg>
+        <span>Teknologi<small>Fitur dan istilah produk</small></span>
+      </button>
+    </div>
+    <div class="mrow">
+      <button type="button" id="pilihBatal">Batal</button>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
 <script>
 /* Urutan tombol filter: Spesifikasi, Teknologi, Tips & Trik, VAS, BlibliCare+ */
@@ -307,18 +349,6 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
   new MutationObserver(atur).observe(c, { childList: true });
   atur();
 })();
-</script>
-<script>
-document.getElementById("topik").addEventListener("click", function(e){
-  var b = e.target.closest("button[data-k]");
-  if (!b) return;
-  var c = document.querySelector('.chip[data-p="' + b.dataset.p + '"]');
-  if (c && c.getAttribute("aria-pressed") !== "true") c.click();
-  var q = document.getElementById("q");
-  q.value = b.dataset.k;
-  q.dispatchEvent(new Event("input"));
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
 </script>
 <script>
 /* Halaman awal tampil saat kolom cari kosong dan tidak ada filter aktif */
@@ -514,12 +544,12 @@ document.getElementById("topik").addEventListener("click", function(e){
   }
 
   window.SA_homeIn = function(){
-    run([].slice.call(document.querySelectorAll(".topik")), 22, 0.07);
+    run([].slice.call(document.querySelectorAll(".topik,.prod")), 22, 0.07);
     gerakTopik();
   };
 
   var chips = [].slice.call(document.querySelectorAll(".chip"));
-  var topik = [].slice.call(document.querySelectorAll(".topik"));
+  var topik = [].slice.call(document.querySelectorAll(".topik,.prod"));
   run(chips, 14, 0.05);
   window.SA_homeIn();
   pasangHover(chips, 2);
@@ -640,6 +670,48 @@ document.getElementById("topik").addEventListener("click", function(e){
   if (mq.addEventListener) mq.addEventListener("change", paint);
   paint();
 })();
+</script>
+<script>
+/* Topik produk: pilih Spesifikasi atau Teknologi */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var modal = $("pilihModal"), kata = "";
+  function tutup(){ modal.hidden = true; }
+  $("produk").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-k]");
+    if (!b) return;
+    kata = b.dataset.k;
+    $("pilihTitle").textContent = b.dataset.nama;
+    modal.hidden = false;
+  });
+  modal.querySelector(".pilih").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-p]");
+    if (!b) return;
+    var c = document.querySelector('.chip[data-p="' + b.dataset.p + '"]');
+    if (c && c.getAttribute("aria-pressed") !== "true") c.click();
+    var q = $("q");
+    q.value = kata;
+    q.dispatchEvent(new Event("input"));
+    tutup();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("pilihBatal").addEventListener("click", tutup);
+  modal.addEventListener("click", function(e){ if (e.target === modal) tutup(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !modal.hidden) tutup(); });
+})();
+</script>
+<script>
+/* Topik layanan: buka filter VAS / BlibliCare+ lalu cari */
+document.getElementById("topik").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-k]");
+  if (!b) return;
+  var c = document.querySelector('.chip[data-p="' + b.dataset.p + '"]');
+  if (c && c.getAttribute("aria-pressed") !== "true") c.click();
+  var q = document.getElementById("q");
+  q.value = b.dataset.k;
+  q.dispatchEvent(new Event("input"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 </script>
 <script>
 if ('serviceWorker' in navigator) {
