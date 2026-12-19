@@ -42,7 +42,7 @@ body.adm .menubtn .dot{display:block}
 /* MENU */
 .menuback{position:fixed;inset:0;z-index:60;background:rgba(4,10,24,.35)}
 .menu{position:fixed;z-index:61;top:calc(62px + env(safe-area-inset-top));right:14px;width:236px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 24px 50px -16px rgba(0,0,0,.55)}
-.mitem{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:.95rem;font-weight:600;text-align:left;cursor:pointer}
+.mitem{text-decoration:none;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:.95rem;font-weight:600;text-align:left;cursor:pointer}
 .mitem:active{background:var(--tint)}
 .mitem .ic{width:20px;height:20px;color:var(--accent)}
 .mitem small{display:block;font-size:.72rem;font-weight:500;color:var(--sub)}
@@ -166,6 +166,10 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
     <span>Pasang Aplikasi<small>Di layar utama HP</small></span>
   </button>
+  <a class="mitem" id="menuMasukan" href="https://wa.me/6285156600924?text=Halo%2C%20saya%20mau%20kirim%20masukan%20untuk%20SA%20Companion%3A%0A" target="_blank" rel="noopener">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg>
+    <span>Kirim Masukan<small>Lewat WhatsApp</small></span>
+  </a>
   <div class="msep"></div>
   <button type="button" class="mitem" id="adminBtn" aria-label="Login admin">
     <svg class="ic shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -327,6 +331,7 @@ document.getElementById("topik").addEventListener("click", function(e){
   back.addEventListener("click", tutup);
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !panel.hidden) tutup(); });
   $("adminBtn").addEventListener("click", tutup);
+  $("menuMasukan").addEventListener("click", tutup);
   $("menuHome").addEventListener("click", function(){
     tutup();
     window.location.href = window.location.pathname;
