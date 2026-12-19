@@ -787,5 +787,36 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script>
+/* Last update: diambil dari Supabase (tabel app_info), tampil di menu strip tiga */
+(function(){
+  var panel = document.getElementById("menuPanel");
+  if (!panel || document.getElementById("menuLast")) return;
+
+  var st = document.createElement("style");
+  st.textContent = ".mitem.info{cursor:default}.mitem.info:active{background:transparent}";
+  document.head.appendChild(st);
+
+  var item = document.createElement("div");
+  item.className = "mitem info";
+  item.id = "menuLast";
+  item.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Last update<small id="lastState">Memuat\u2026</small></span>';
+  panel.insertBefore(item, panel.querySelector(".msep"));
+
+  var label = document.getElementById("lastState");
+
+  fetch(SUPABASE_URL + "/rest/v1/app_info?select=last_update&id=eq.1", {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(rows){
+    var d = new Date(rows[0].last_update);
+    label.textContent = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  })
+  .catch(function(){
+    label.textContent = "-";
+  });
+})();
+</script>
 </body>
 </html>
