@@ -63,6 +63,7 @@
   /* ===== IKON =====
      Daftar manual: kata kunci -> ikon. Urutan penting: yang atas dicek dulu.
      Kategori yang tidak cocok dengan daftar memakai ikon default (label). */
+  var LAMPU = '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>';
   var IKON = [
     { cari: ["kulkas", "freezer", "lemari es"], svg: '<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>' },
     { cari: ["mesin cuci"], svg: '<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h.01"/>' },
@@ -73,18 +74,27 @@
     { cari: ["microwave"], svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18 9h.01M18 13h.01"/>' },
     { cari: ["kompor", "gas"], svg: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
     { cari: ["perbandingan", "banding"], svg: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>' },
-    { cari: ["tips", "trik"], svg: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>' },
+    { cari: ["tips", "trik"], svg: LAMPU },
     { cari: ["vas", "blibli care", "garansi"], svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
     { cari: ["teknologi", "terminologi", "fitur"], svg: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>' }
   ];
   var IKON_DEFAULT = '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
 
-  function ikonSvg(kat){
+  /* Semua card di pilar "Tips & Trik Sales" memakai ikon lampu, apa pun subkategorinya */
+  function pilarTips(pilar){
+    return /(^|[^a-z0-9])tips([^a-z0-9]|$)/.test(String(pilar || "").trim().toLowerCase());
+  }
+
+  function ikonSvg(kat, pilar){
     var t = String(kat || "").toLowerCase();
     var path = IKON_DEFAULT;
-    for (var i = 0; i < IKON.length; i++){
-      var ada = IKON[i].cari.some(function(k){ return cocokKata(t, k); });
-      if (ada){ path = IKON[i].svg; break; }
+    if (pilarTips(pilar)){
+      path = LAMPU;
+    } else {
+      for (var i = 0; i < IKON.length; i++){
+        var ada = IKON[i].cari.some(function(k){ return cocokKata(t, k); });
+        if (ada){ path = IKON[i].svg; break; }
+      }
     }
     var ns = "http://www.w3.org/2000/svg";
     var s = document.createElementNS(ns, "svg");
@@ -139,7 +149,7 @@
           var tx = document.createElement("span");
           tx.className = "kat-tx";
           tx.textContent = teks;
-          m.append(ikonSvg(namaKat(x)), tx);
+          m.append(ikonSvg(namaKat(x), x.pillar), tx);
           if (!tanpaWarna(x.pillar)){
             var w = warna(x.category);
             m.style.color = w;
