@@ -308,20 +308,20 @@ document.getElementById("topik").addEventListener("click", function(e){
 })();
 </script>
 <script>
-/* Animasi Motion: kartu muncul bergantian + efek hover */
+/* Animasi Motion: kartu muncul bergantian, hover, ikon badge, ikon topik cepat */
 (function(){
   var M = window.Motion;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!M || reduce) return;
   var ease = [0.22, 1, 0.36, 1];
+  var pantul = [0.34, 1.56, 0.64, 1];
 
   function run(list, y, gap){
     if (!list.length) return;
     M.animate(list, { opacity: [0, 1], y: [y, 0] }, { duration: 0.6, delay: M.stagger(gap), ease: ease });
   }
 
-  /* Hover: terangkat sedikit saat kursor di atas elemen, turun lagi saat keluar.
-     Motion hanya menjalankannya di perangkat dengan mouse (bukan layar sentuh). */
+  /* Hover: terangkat sedikit saat kursor di atas elemen (hanya perangkat dengan mouse) */
   function pasangHover(list, naik){
     if (!list.length || typeof M.hover !== "function") return;
     M.hover(list, function(el){
@@ -332,8 +332,36 @@ document.getElementById("topik").addEventListener("click", function(e){
     });
   }
 
+  /* Ikon badge kategori: memantul kecil setelah card muncul */
+  function pantulIkon(cards){
+    var ikon = [];
+    cards.forEach(function(c){
+      [].slice.call(c.querySelectorAll(".kat-ik")).forEach(function(i){ ikon.push(i); });
+    });
+    if (!ikon.length) return;
+    M.animate(ikon, { scale: [0.3, 1] }, { duration: 0.55, delay: M.stagger(0.07, { startDelay: 0.3 }), ease: pantul });
+  }
+
+  /* Ikon topik cepat: tiap ikon punya gerakan sendiri, sekali saat beranda dibuka */
+  function gerakTopik(){
+    var gerak = {
+      t1: { rotate: [0, -25, 18, -10, 0] },
+      t2: { rotate: [0, 360] },
+      t3: { x: [-20, 0] },
+      t4: { y: [0, -7, 0], scale: [1, 1.15, 1] }
+    };
+    [].slice.call(document.querySelectorAll(".topik")).forEach(function(b, i){
+      var ik = b.querySelector(".ic");
+      if (!ik) return;
+      var kelas = ["t1", "t2", "t3", "t4"].filter(function(k){ return b.classList.contains(k); })[0];
+      if (!kelas || !gerak[kelas]) return;
+      M.animate(ik, gerak[kelas], { duration: 0.8, delay: 0.3 + i * 0.07, ease: ease });
+    });
+  }
+
   window.SA_homeIn = function(){
     run([].slice.call(document.querySelectorAll(".topik")), 22, 0.07);
+    gerakTopik();
   };
 
   var chips = [].slice.call(document.querySelectorAll(".chip"));
@@ -348,7 +376,9 @@ document.getElementById("topik").addEventListener("click", function(e){
     var fresh = [].slice.call(box.querySelectorAll(".item,.empty,.kembali")).filter(function(n){ return !n.dataset.m; });
     fresh.forEach(function(n){ n.dataset.m = "1"; });
     run(fresh, 26, 0.07);
-    pasangHover(fresh.filter(function(n){ return n.classList.contains("item"); }), 5);
+    var kartu = fresh.filter(function(n){ return n.classList.contains("item"); });
+    pasangHover(kartu, 5);
+    pantulIkon(kartu);
   }).observe(box, { childList: true });
 })();
 </script>
