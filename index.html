@@ -91,6 +91,12 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 #results .kembali{border:1px solid var(--line);background:var(--card);color:var(--text);font-size:.9rem;border-radius:14px;box-shadow:var(--shadow)}
 .empty{text-align:center;color:var(--sub);padding:56px 16px;font-size:.95rem}
 
+/* EFEK HOVER (hanya perangkat dengan mouse) */
+@media (hover:hover){
+.item.ringkas:hover{border-color:color-mix(in srgb,var(--pc,var(--accent)) 45%,var(--line))}
+.topik:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+}
+
 /* MODAL */
 .mback{position:fixed;inset:0;background:rgba(4,10,24,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .mcard{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
@@ -302,26 +308,47 @@ document.getElementById("topik").addEventListener("click", function(e){
 })();
 </script>
 <script>
-/* Animasi Motion: kartu muncul bergantian */
+/* Animasi Motion: kartu muncul bergantian + efek hover */
 (function(){
   var M = window.Motion;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!M || reduce) return;
   var ease = [0.22, 1, 0.36, 1];
+
   function run(list, y, gap){
     if (!list.length) return;
     M.animate(list, { opacity: [0, 1], y: [y, 0] }, { duration: 0.6, delay: M.stagger(gap), ease: ease });
   }
+
+  /* Hover: terangkat sedikit saat kursor di atas elemen, turun lagi saat keluar.
+     Motion hanya menjalankannya di perangkat dengan mouse (bukan layar sentuh). */
+  function pasangHover(list, naik){
+    if (!list.length || typeof M.hover !== "function") return;
+    M.hover(list, function(el){
+      M.animate(el, { y: -naik }, { duration: 0.25, ease: ease });
+      return function(){
+        M.animate(el, { y: 0 }, { duration: 0.3, ease: ease });
+      };
+    });
+  }
+
   window.SA_homeIn = function(){
     run([].slice.call(document.querySelectorAll(".topik")), 22, 0.07);
   };
-  run([].slice.call(document.querySelectorAll(".chip")), 14, 0.05);
+
+  var chips = [].slice.call(document.querySelectorAll(".chip"));
+  var topik = [].slice.call(document.querySelectorAll(".topik"));
+  run(chips, 14, 0.05);
   window.SA_homeIn();
+  pasangHover(chips, 2);
+  pasangHover(topik, 5);
+
   var box = document.getElementById("results");
   new MutationObserver(function(){
     var fresh = [].slice.call(box.querySelectorAll(".item,.empty,.kembali")).filter(function(n){ return !n.dataset.m; });
     fresh.forEach(function(n){ n.dataset.m = "1"; });
     run(fresh, 26, 0.07);
+    pasangHover(fresh.filter(function(n){ return n.classList.contains("item"); }), 5);
   }).observe(box, { childList: true });
 })();
 </script>
