@@ -132,6 +132,7 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .plist{margin:0;padding-left:20px;font-size:.92rem}
 .plist li{margin:0 0 8px}
 .pnote{margin:10px 0 0;font-size:.8rem;color:var(--sub)}
+.tdesc{margin:10px 0 0;font-size:.92rem}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 </head>
@@ -170,6 +171,10 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg>
     <span>Kirim Masukan<small>Lewat WhatsApp</small></span>
   </a>
+  <button type="button" class="mitem" id="menuTentang">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+    <span>Tentang<small>Info aplikasi</small></span>
+  </button>
   <div class="msep"></div>
   <button type="button" class="mitem" id="adminBtn" aria-label="Login admin">
     <svg class="ic shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -252,6 +257,19 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
     <div class="mrow">
       <button type="button" id="pasangClose">Tutup</button>
       <button type="button" class="go" id="pasangNow" hidden>Pasang sekarang</button>
+    </div>
+  </div>
+</div>
+
+<div class="mback" id="tentangModal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="tentangTitle">
+    <h3 id="tentangTitle">SA Companion</h3>
+    <p class="msub">Quick Knowledge for Sales Associate</p>
+    <p class="tdesc">Materi ini dibuat agar konsumen mendapatkan informasi spesifikasi produk yang benar, kepuasan konsumen atas penjelasan Sales Associate terpenuhi, serta wawasan Sales Associate bertambah.</p>
+    <p class="tdesc"><b>Dibuat oleh:</b> Reza Gustina</p>
+    <p class="pnote">Materi bersifat panduan internal. Kalau ada yang tidak sesuai, kirim lewat menu Kirim Masukan.</p>
+    <div class="mrow">
+      <button type="button" class="go" id="tentangClose">Tutup</button>
     </div>
   </div>
 </div>
@@ -567,6 +585,21 @@ document.getElementById("topik").addEventListener("click", function(e){
     tunda = null;
     tutup();
   });
+})();
+</script>
+<script>
+/* Tentang */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var modal = $("tentangModal");
+  function tutup(){ modal.hidden = true; }
+  $("menuTentang").addEventListener("click", function(){
+    $("menuBack").click();
+    modal.hidden = false;
+  });
+  $("tentangClose").addEventListener("click", tutup);
+  modal.addEventListener("click", function(e){ if (e.target === modal) tutup(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !modal.hidden) tutup(); });
 })();
 </script>
 <script>
