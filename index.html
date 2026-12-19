@@ -148,6 +148,30 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .prod:nth-child(1) .ic{width:50px;height:50px;padding:12px;border-radius:16px}
 .prod:nth-child(1) b{font-size:1.2rem}
 .p1{--c:#0777b8}.p2{--c:#6d28d9}.p3{--c:#0d9488}
+/* RINGKAS: beranda tidak terlalu panjang */
+#produk{gap:10px;margin-bottom:16px}
+.prod{min-height:70px;padding:12px 14px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;border-radius:20px}
+.prod .ic{width:38px;height:38px;padding:9px;border-radius:13px}
+.prod b{font-size:1rem}
+.prod small{display:none}
+.prod:nth-child(1){grid-row:span 2;min-height:150px;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.prod:nth-child(1) .ic{width:46px;height:46px;padding:11px;border-radius:15px}
+.prod:nth-child(1) b{font-size:1.15rem}
+#topik{gap:10px}
+#topik .topik{min-height:0;padding:12px 14px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;border-radius:20px}
+#topik .topik:nth-child(1),#topik .topik:nth-child(4){grid-column:auto;min-height:0}
+#topik .topik .ic{width:38px;height:38px;padding:9px;border-radius:13px}
+#topik .topik span{min-width:0}
+#topik .topik b{margin-top:0;font-size:1rem}
+#topik .topik small{font-size:.7rem;line-height:1.3}
+/* BERANDA ISI LAYAR OTOMATIS: kotak melebar mengisi ruang, mengecil kalau bertambah */
+body.home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.home .hero,body.home .filters{flex:none}
+body.home main{flex:1 1 auto;display:flex;flex-direction:column;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body.home #home{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0}
+body.home #status:empty{display:none}
+body.home #produk,body.home #topik{flex:1 1 0;grid-auto-rows:minmax(70px,1fr)}
+body.home #topik{margin-bottom:0}
 .pilih{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .pilih button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:650;text-align:left;cursor:pointer}
 .pilih button:active{background:var(--tint)}
@@ -712,6 +736,45 @@ document.getElementById("topik").addEventListener("click", function(e){
   q.dispatchEvent(new Event("input"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+</script>
+<script>
+/* Beranda: kotak otomatis mengisi layar. Kotak terakhir yang sendirian di barisnya dilebarkan penuh. */
+(function(){
+  var grids = [document.getElementById("produk"), document.getElementById("topik")].filter(Boolean);
+  var tunggu = false;
+  function tumpang(a, b){
+    var r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+    return !(r1.bottom <= r2.top + 1 || r1.top >= r2.bottom - 1);
+  }
+  function atur(g){
+    if (g.offsetParent === null) return;
+    var kids = [].slice.call(g.children);
+    if (!kids.length) return;
+    kids.forEach(function(k){ k.style.gridColumn = ""; });
+    var last = kids[kids.length - 1];
+    var sendiri = kids.every(function(k){ return k === last || !tumpang(k, last); });
+    if (sendiri && kids.length > 1) last.style.gridColumn = "1 / -1";
+    var baris = getComputedStyle(g).gridTemplateRows.split(" ").filter(Boolean).length || 1;
+    g.style.flexGrow = baris;
+  }
+  function semua(){
+    tunggu = false;
+    grids.forEach(atur);
+  }
+  function jadwal(){
+    if (tunggu) return;
+    tunggu = true;
+    requestAnimationFrame(semua);
+  }
+  window.addEventListener("resize", jadwal);
+  window.addEventListener("load", jadwal);
+  window.addEventListener("orientationchange", jadwal);
+  grids.forEach(function(g){
+    new MutationObserver(jadwal).observe(g, { childList: true });
+    if (window.ResizeObserver) new ResizeObserver(jadwal).observe(g);
+  });
+  jadwal();
+})();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
