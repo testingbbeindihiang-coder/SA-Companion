@@ -124,6 +124,14 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .mrow{display:flex;gap:8px;margin-top:14px}
 .mrow button{flex:1;padding:12px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .mrow .go{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+
+/* PASANG APLIKASI */
+.ptabs{display:flex;gap:6px;margin:12px 0}
+.ptabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-weight:600;cursor:pointer}
+.ptabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.plist{margin:0;padding-left:20px;font-size:.92rem}
+.plist li{margin:0 0 8px}
+.pnote{margin:10px 0 0;font-size:.8rem;color:var(--sub)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 </head>
@@ -153,6 +161,10 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
   <button type="button" class="mitem" id="menuHome">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>
     <span>Beranda</span>
+  </button>
+  <button type="button" class="mitem" id="menuPasang">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+    <span>Pasang Aplikasi<small>Di layar utama HP</small></span>
   </button>
   <div class="msep"></div>
   <button type="button" class="mitem" id="adminBtn" aria-label="Login admin">
@@ -208,6 +220,34 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
         <button type="button" id="adminClose">Tutup</button>
         <button type="button" class="go" id="adminOut">Keluar</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="mback" id="pasangModal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="pasangTitle">
+    <h3 id="pasangTitle">Pasang Aplikasi</h3>
+    <p class="msub">Taruh SA Companion di layar utama HP, jadi bisa dibuka seperti aplikasi biasa.</p>
+    <div class="ptabs" role="tablist">
+      <button type="button" role="tab" id="tabIos" aria-selected="false">iPhone</button>
+      <button type="button" role="tab" id="tabAnd" aria-selected="true">Android</button>
+    </div>
+    <ol class="plist" id="stepIos" hidden>
+      <li>Buka website ini di <b>Safari</b>.</li>
+      <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah.</li>
+      <li>Gulir, pilih <b>Tambah ke Layar Utama</b>.</li>
+      <li>Ketuk <b>Tambah</b>. Ikonnya muncul di layar utama.</li>
+    </ol>
+    <ol class="plist" id="stepAnd">
+      <li>Buka website ini di <b>Chrome</b>.</li>
+      <li>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas.</li>
+      <li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li>
+      <li>Ketuk <b>Instal</b>. Ikonnya muncul di layar utama.</li>
+    </ol>
+    <p class="pnote">Aplikasi tetap butuh internet karena materi diambil dari database.</p>
+    <div class="mrow">
+      <button type="button" id="pasangClose">Tutup</button>
+      <button type="button" class="go" id="pasangNow" hidden>Pasang sekarang</button>
     </div>
   </div>
 </div>
@@ -482,6 +522,46 @@ document.getElementById("topik").addEventListener("click", function(e){
   }
   new MutationObserver(warna).observe(box, { childList: true, subtree: true });
   warna();
+})();
+</script>
+<script>
+/* Pasang Aplikasi */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var modal = $("pasangModal"), now = $("pasangNow"), tunda = null;
+  function tab(ios){
+    $("tabIos").setAttribute("aria-selected", ios);
+    $("tabAnd").setAttribute("aria-selected", !ios);
+    $("stepIos").hidden = !ios;
+    $("stepAnd").hidden = ios;
+    now.hidden = ios || !tunda;
+  }
+  function buka(){
+    tab(/iPhone|iPad|iPod/i.test(navigator.userAgent));
+    modal.hidden = false;
+  }
+  function tutup(){ modal.hidden = true; }
+
+  $("menuPasang").addEventListener("click", function(){
+    $("menuBack").click();
+    buka();
+  });
+  $("tabIos").addEventListener("click", function(){ tab(true); });
+  $("tabAnd").addEventListener("click", function(){ tab(false); });
+  $("pasangClose").addEventListener("click", tutup);
+  modal.addEventListener("click", function(e){ if (e.target === modal) tutup(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !modal.hidden) tutup(); });
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    tunda = e;
+  });
+  now.addEventListener("click", function(){
+    if (!tunda) return;
+    tunda.prompt();
+    tunda = null;
+    tutup();
+  });
 })();
 </script>
 <script>
