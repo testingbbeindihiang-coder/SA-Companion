@@ -2,8 +2,8 @@
   var BUCKET = "materi-foto";
   var pendingUrl = null;
 
-  function cocok(cat){
-    var c = String(cat || "").toLowerCase();
+  function cocok(teks){
+    var c = String(teks || "").toLowerCase();
     return c.indexOf("teknologi") > -1 || c.indexOf("terminologi") > -1;
   }
 
@@ -58,7 +58,7 @@
     return origTulis(method, query, body);
   };
 
-  // Kolom foto di form admin (hanya untuk kategori teknologi / terminologi)
+  // Kolom foto di form admin (pilar ATAU kategori teknologi / terminologi)
   var origForm = window.formAdmin;
   window.formAdmin = function(x){
     pendingUrl = null;
@@ -68,7 +68,16 @@
     if (!card) return;
     var err = card.querySelector("#fE");
     var fC = card.querySelector("#fC");
-    if (!err || !fC) return;
+    var fP = card.querySelector("#fP");
+    if (!err || !fC || !fP) return;
+
+    // Pastikan pilar data yang diedit ada di daftar pilihan
+    if (x && x.pillar && fP.value !== x.pillar){
+      var opt = document.createElement("option");
+      opt.textContent = x.pillar;
+      fP.append(opt);
+      fP.value = x.pillar;
+    }
 
     var box = document.createElement("div");
     box.style.cssText = "margin:12px 0 4px";
@@ -127,17 +136,18 @@
     err.before(box);
 
     function atur(){
-      var tampil = cocok(fC.value);
+      var tampil = cocok(fP.value + " " + fC.value);
       box.style.display = tampil ? "block" : "none";
       if (!tampil && pendingUrl) pendingUrl = null;
     }
     fC.addEventListener("input", atur);
+    fP.addEventListener("change", atur);
     atur();
   };
 
-  // Tampilkan foto di halaman detail (hanya kategori teknologi / terminologi)
+  // Tampilkan foto di halaman detail (pilar ATAU kategori teknologi / terminologi)
   async function tampilFoto(x, art){
-    if (!cocok(x.category)) return;
+    if (!cocok((x.pillar || "") + " " + (x.category || ""))) return;
     var h = art.querySelector("h2");
     if (!h) return;
     var box = document.createElement("div");
