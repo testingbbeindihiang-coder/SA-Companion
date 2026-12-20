@@ -26,8 +26,8 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* HERO */
-.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 30px 30px}
+/* HERO (header menempel di atas saat di-scroll) */
+.hero{position:sticky;top:0;z-index:20;isolation:isolate;overflow:hidden;background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 30px 30px}
 .hero::before{content:"";position:absolute;z-index:-1;width:280px;height:280px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);pointer-events:none}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-right:48px}
 .logo{width:56px;height:56px;border-radius:16px;background:#0095DA;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 20px rgba(0,30,80,.3)}
@@ -63,8 +63,8 @@ body.adm .menubtn .dot{display:block}
 .search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,149,218,.28),0 10px 30px -12px rgba(0,20,60,.45)}
 .search svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
-/* FILTER */
-.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 16px;border-bottom:1px solid var(--line)}
+/* FILTER (menempel tepat di bawah header) */
+.filters{position:sticky;top:var(--hero-h,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 16px;border-bottom:1px solid var(--line)}
 #chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 #chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;box-shadow:var(--shadow);transition:scale .2s var(--ease),background .25s,color .25s}
@@ -358,6 +358,21 @@ body.home #topik{margin-bottom:0}
 </div>
 
 <script src="app.js"></script>
+<script>
+/* Header menempel: ukur tinggi header supaya tombol filter berhenti tepat di bawahnya */
+(function(){
+  var hero = document.querySelector(".hero");
+  if (!hero) return;
+  function ukur(){
+    document.documentElement.style.setProperty("--hero-h", hero.offsetHeight + "px");
+  }
+  window.addEventListener("resize", ukur);
+  window.addEventListener("load", ukur);
+  window.addEventListener("orientationchange", ukur);
+  if (window.ResizeObserver) new ResizeObserver(ukur).observe(hero);
+  ukur();
+})();
+</script>
 <script>
 /* Urutan tombol filter: Spesifikasi, Teknologi, Tips & Trik, VAS, BlibliCare+ */
 (function(){
