@@ -822,10 +822,14 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script>
-/* Last update: diambil dari Supabase (tabel app_info), tampil di menu strip tiga */
+/* Last update: ambil yang paling baru dari
+   1) Supabase (tabel app_info, otomatis berubah saat materi/data berubah)
+   2) GitHub (tanggal commit terakhir repo, berubah saat kode diperbarui) */
 (function(){
   var panel = document.getElementById("menuPanel");
   if (!panel || document.getElementById("menuLast")) return;
+
+  var GH_URL = "https://api.github.com/repos/testingbbeindihiang-coder/SA-Companion/commits?per_page=1";
 
   var st = document.createElement("style");
   st.textContent = ".mitem.info{cursor:default}.mitem.info:active{background:transparent}";
@@ -838,18 +842,59 @@ if ('serviceWorker' in navigator) {
   panel.insertBefore(item, panel.querySelector(".msep"));
 
   var label = document.getElementById("lastState");
+  var sedangMuat = false;
 
-  fetch(SUPABASE_URL + "/rest/v1/app_info?select=last_update&id=eq.1", {
-    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(rows){
-    var d = new Date(rows[0].last_update);
-    label.textContent = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  })
-  .catch(function(){
-    label.textContent = "-";
-  });
+  function dariSupabase(){
+    return fetch(SUPABASE_URL + "/rest/v1/app_info?select=last_update&id=eq.1&_=" + Date.now(), {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+      cache: "no-store"
+    })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(rows){
+      var d = new Date(rows[0].last_update);
+      return isNaN(d) ? null : d;
+    })
+    .catch(function(){ return null; });
+  }
+
+  function dariGitHub(){
+    return fetch(GH_URL, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-store"
+    })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(rows){
+      var d = new Date(rows[0].commit.committer.date);
+      return isNaN(d) ? null : d;
+    })
+    .catch(function(){ return null; });
+  }
+
+  function format(d){
+    var tgl = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    var jam = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+    return tgl + ", " + jam;
+  }
+
+  function muat(){
+    if (sedangMuat) return;
+    sedangMuat = true;
+    Promise.all([dariSupabase(), dariGitHub()]).then(function(hasil){
+      var ada = hasil.filter(function(d){ return d; });
+      if (!ada.length){
+        if (!label.dataset.ok) label.textContent = "-";
+        return;
+      }
+      var terbaru = new Date(Math.max.apply(null, ada.map(function(d){ return d.getTime(); })));
+      label.textContent = format(terbaru);
+      label.dataset.ok = "1";
+    }).then(function(){ sedangMuat = false; });
+  }
+
+  /* Muat saat halaman dibuka, lalu segarkan setiap menu dibuka */
+  muat();
+  var btn = document.getElementById("menuBtn");
+  if (btn) btn.addEventListener("click", muat);
 })();
 </script>
 </body>
