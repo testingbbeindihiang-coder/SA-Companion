@@ -975,5 +975,45 @@ if ('serviceWorker' in navigator) {
   if (btn) btn.addEventListener("click", muat);
 })();
 </script>
+<script>
+/* Chip pilar: mengintip tiap 10 detik supaya user tahu masih bisa digeser */
+(function(){
+  var c = document.getElementById("chips");
+  var M = window.Motion;
+  if (!c || !M) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var AWAL = 2000;   /* mulai 2 detik setelah halaman dibuka */
+  var JEDA = 10000;  /* diulang tiap 10 detik */
+  var JARAK = 56;    /* seberapa jauh bergeser (px) */
+  var ease = [0.22, 1, 0.36, 1];
+  var disentuh = false, jalan = false;
+
+  c.addEventListener("pointerdown", function(){ disentuh = true; });
+  c.addEventListener("pointerup", function(){ disentuh = false; });
+  c.addEventListener("pointercancel", function(){ disentuh = false; });
+
+  function geser(dari, ke){
+    M.animate(dari, ke, {
+      duration: 0.5,
+      ease: ease,
+      onUpdate: function(v){ c.scrollLeft = v; }
+    });
+  }
+
+  function intip(){
+    if (jalan || disentuh || document.hidden) return;
+    if (c.scrollWidth - c.clientWidth < 8) return;
+    if (c.scrollLeft > 2) return;
+    jalan = true;
+    geser(0, JARAK);
+    setTimeout(function(){ geser(JARAK, 0); }, 900);
+    setTimeout(function(){ jalan = false; }, 1500);
+  }
+
+  setTimeout(intip, AWAL);
+  setInterval(intip, JEDA);
+})();
+</script>
 </body>
 </html>
