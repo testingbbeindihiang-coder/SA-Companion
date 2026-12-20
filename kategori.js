@@ -97,9 +97,9 @@
   ];
   var IKON_DEFAULT = '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>';
 
-  /* Semua card di pilar "Tips & Trik Sales" memakai ikon lampu, apa pun subkategorinya */
+  /* Semua card di pilar "Psikologi Sales" (dulu "Tips & Trik Sales") memakai ikon lampu, apa pun subkategorinya */
   function pilarTips(pilar){
-    return /(^|[^a-z0-9])tips([^a-z0-9]|$)/.test(String(pilar || "").trim().toLowerCase());
+    return /(^|[^a-z0-9])(tips|psikologi sales)([^a-z0-9]|$)/.test(String(pilar || "").trim().toLowerCase());
   }
 
   function ikonSvg(kat, pilar){
@@ -216,11 +216,11 @@
   };
 })();
 
-/* ===== Kategori tambahan: Tips & Trik Sales, Teknologi & Terminologi Produk ===== */
+/* ===== Kategori tambahan: Psikologi Sales, Teknologi & Terminologi Produk ===== */
 (function(){
   var BARU = [
     {
-      nama: "Tips & Trik Sales",
+      nama: "Psikologi Sales",
       warna: "#8b5cf6",
       bg: "rgba(139,92,246,.20)",
       ikon: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>'
