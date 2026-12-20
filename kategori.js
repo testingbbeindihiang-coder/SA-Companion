@@ -65,6 +65,23 @@
      Kategori yang tidak cocok dengan daftar memakai ikon default (label). */
   var LAMPU = '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>';
   var IKON = [
+    { cari: ["kulkas", "freezer", "lemari es"], svg: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 6v1M9 14v2"/>' },
+    { cari: ["ac", "air conditioner", "pendingin ruangan"], svg: '<rect x="2" y="4" width="20" height="8" rx="2"/><path d="M6 8h12M7 16v2M12 16v4M17 16v2"/>' },
+    { cari: ["instalasi", "pemasangan"], svg: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
+    { cari: ["pengiriman", "delivery"], svg: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>' },
+    { cari: ["trade-in", "trade in", "tukar tambah"], svg: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/>' },
+    { cari: ["klaim"], svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>' },
+    { cari: ["water heater", "pemanas air"], svg: '<rect x="6" y="2" width="12" height="20" rx="4"/><path d="M12 8c1.5 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0C9.5 11 10.5 10 12 8z"/>' },
+    { cari: ["oven"], svg: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/><rect x="6" y="11" width="12" height="7" rx="1"/><path d="M6 5.5h.01M10 5.5h.01"/>' },
+    { cari: ["air cooler"], svg: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6"/><path d="M8 11c1.3-1.3 2.7-1.3 4 0s2.7 1.3 4 0"/><path d="M8 15c1.3-1.3 2.7-1.3 4 0s2.7 1.3 4 0"/>' },
+    { cari: ["kipas", "kipas angin", "fan"], svg: '<circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4-1-6 1-7 2 1 2 3 0 7zM14 12c4-1 6-1 7 1-1 2-3 2-7 0zM12 14c1 4 1 6-1 7-2-1-2-3 0-7zM10 12c-4 1-6 1-7-1 1-2 3-2 7 0z"/>' },
+    { cari: ["mixer"], svg: '<rect x="6" y="2" width="12" height="7" rx="2"/><path d="M9 9v8M15 9v8"/><circle cx="9" cy="19" r="2"/><circle cx="15" cy="19" r="2"/>' },
+    { cari: ["blender"], svg: '<path d="M6 3h12l-1.5 12h-9z"/><path d="M5 3h14"/><rect x="8" y="15" width="8" height="6" rx="1"/><path d="M10 8h4"/>' },
+    { cari: ["air fryer"], svg: '<rect x="3" y="5" width="18" height="14" rx="4"/><circle cx="12" cy="12" r="3.5"/><path d="M6 8h.01M18 8h.01"/>' },
+    { cari: ["magic com", "rice cooker"], svg: '<path d="M4 11a8 8 0 0 1 16 0z"/><rect x="3" y="11" width="18" height="9" rx="2"/><path d="M12 3v2M9 15h6"/>' },
+    { cari: ["dispenser"], svg: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 8h12"/><path d="M9 12h6v4H9z"/><path d="M12 19v.01"/>' },
+    { cari: ["printer"], svg: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>' },
+    { cari: ["juicer"], svg: '<path d="M6 6h12l-1.5 14a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z"/><path d="M12 6l2-4h3"/><path d="M7 11h10"/>' },
     { cari: ["kulkas", "freezer", "lemari es"], svg: '<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>' },
     { cari: ["mesin cuci"], svg: '<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h.01"/>' },
     { cari: ["ac", "air conditioner", "pendingin ruangan"], svg: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>' },
