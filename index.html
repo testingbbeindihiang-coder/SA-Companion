@@ -23,7 +23,7 @@ try{var _t=localStorage.getItem("sa_tema");if(_t==="dark"||_t==="light")document
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* HERO (header menempel di atas saat di-scroll) */
@@ -170,7 +170,7 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 /* BERANDA ISI LAYAR OTOMATIS: kotak melebar mengisi ruang, mengecil kalau bertambah */
 body.home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body.home .hero,body.home .filters{flex:none}
-body.home main{flex:1 1 auto;display:flex;flex-direction:column;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body.home main{flex:1 1 auto;display:flex;flex-direction:column;width:100%;padding-bottom:16px}
 body.home #home{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0}
 body.home #status:empty{display:none}
 body.home #produk,body.home #topik{flex:1 1 0;grid-auto-rows:minmax(70px,1fr)}
@@ -192,6 +192,17 @@ body.home #topik{margin-bottom:0}
 .mcard.panduan li{margin:0 0 6px}
 .mcard.panduan .kosong{margin:14px 0 0;padding:12px;border-radius:14px;background:var(--tint)}
 .mcard.panduan .kosong b{color:var(--accent)}
+
+/* FOOTER GELOMBANG (senada dengan header) */
+.foot{--fw1:#7cc8f0;--fw2:#2aa8e6;--fw3:#0095DA;position:relative;isolation:isolate;overflow:hidden;margin-top:4px;color:#fff;text-align:center}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .foot{--fw1:#4db8f0;--fw2:#0e6fae;--fw3:#0a5f9e}}
+:root[data-theme="dark"] .foot{--fw1:#4db8f0;--fw2:#0e6fae;--fw3:#0a5f9e}
+body.home .foot{flex:none}
+.foot-wave{display:block;width:100%;height:64px}
+.foot-bolt{position:absolute;right:-6px;bottom:0;width:140px;height:100%;pointer-events:none;z-index:-1}
+.foot-body{background:var(--fw3);margin-top:-1px;padding:4px 16px calc(14px + env(safe-area-inset-bottom));font-size:.78rem;line-height:1.5}
+.foot-body b{font-weight:650}
+.foot-body small{display:block;font-size:.72rem;color:rgba(255,255,255,.82)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <link rel="stylesheet" href="tema.css">
@@ -280,6 +291,22 @@ body.home #topik{margin-bottom:0}
   <div id="status" role="status"></div>
   <div id="results"></div>
 </main>
+
+<footer class="foot">
+  <svg class="foot-wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 26 C70 4 130 4 200 22 C270 40 330 36 400 14 L400 64 L0 64 Z" style="fill:var(--fw1)" opacity=".5"/>
+    <path d="M0 40 C70 20 135 20 205 36 C275 52 335 48 400 32 L400 64 L0 64 Z" style="fill:var(--fw2)" opacity=".85"/>
+    <path d="M0 52 C70 34 130 34 195 48 C260 62 330 58 400 46 L400 64 L0 64 Z" style="fill:var(--fw3)"/>
+    <path d="M0 52 C70 34 130 34 195 48 C260 62 330 58 400 46" fill="none" stroke="#FFD400" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <svg class="foot-bolt" viewBox="0 0 100 100" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <polygon points="60,0 25,55 48,55 38,100 85,40 58,40 75,0" fill="#fff" opacity=".1"/>
+  </svg>
+  <div class="foot-body">
+    <b>SA Companion</b> · <span id="appVer">Versi 1.0</span>
+    <small>Last update <span id="footLast">Memuat…</span></small>
+  </div>
+</footer>
 
 <div class="mback" id="adminModal" hidden>
   <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
@@ -900,26 +927,14 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script>
-/* Last update: ambil yang paling baru dari
+/* Last update (di footer): ambil yang paling baru dari
    1) Supabase (tabel app_info, otomatis berubah saat materi/data berubah)
    2) GitHub (tanggal commit terakhir repo, berubah saat kode diperbarui) */
 (function(){
-  var panel = document.getElementById("menuPanel");
-  if (!panel || document.getElementById("menuLast")) return;
+  var label = document.getElementById("footLast");
+  if (!label) return;
 
   var GH_URL = "https://api.github.com/repos/testingbbeindihiang-coder/SA-Companion/commits?per_page=1";
-
-  var st = document.createElement("style");
-  st.textContent = ".mitem.info{cursor:default}.mitem.info:active{background:transparent}";
-  document.head.appendChild(st);
-
-  var item = document.createElement("div");
-  item.className = "mitem info";
-  item.id = "menuLast";
-  item.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Last update<small id="lastState">Memuat\u2026</small></span>';
-  panel.insertBefore(item, panel.querySelector(".msep"));
-
-  var label = document.getElementById("lastState");
   var sedangMuat = false;
 
   function dariSupabase(){
@@ -949,9 +964,7 @@ if ('serviceWorker' in navigator) {
   }
 
   function format(d){
-    var tgl = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-    var jam = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
-    return tgl + ", " + jam;
+    return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
   }
 
   function muat(){
@@ -969,10 +982,11 @@ if ('serviceWorker' in navigator) {
     }).then(function(){ sedangMuat = false; });
   }
 
-  /* Muat saat halaman dibuka, lalu segarkan setiap menu dibuka */
+  /* Muat saat halaman dibuka, lalu segarkan setiap halaman kembali terlihat */
   muat();
-  var btn = document.getElementById("menuBtn");
-  if (btn) btn.addEventListener("click", muat);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) muat();
+  });
 })();
 </script>
 <script>
