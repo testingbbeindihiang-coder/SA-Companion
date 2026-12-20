@@ -118,7 +118,7 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 
 /* MODAL */
 .mback{position:fixed;inset:0;background:rgba(4,10,24,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
-.mcard{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.mcard{width:100%;max-width:360px;max-height:88dvh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
 .mcard h3{margin:0 0 4px;font-size:1.1rem}
 .msub{margin:0 0 6px;font-size:.85rem;color:var(--sub)}
 .mcard label{display:block;font-size:.8rem;color:var(--sub);margin:10px 0 4px}
@@ -128,6 +128,22 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .mrow{display:flex;gap:8px;margin-top:14px}
 .mrow button{flex:1;padding:12px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .mrow .go{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+
+/* STATISTIK PENGGUNA (MODE ADMIN) */
+.shead{margin:16px 0 6px;font-size:.85rem;font-weight:700;color:var(--accent)}
+.stat{margin:12px 0 0;font-size:.9rem}
+.stat .big{display:flex;gap:8px}
+.stat .kot{flex:1;padding:10px 6px;border-radius:12px;background:var(--tint);text-align:center}
+.stat .kot b{display:block;font-size:1.3rem;line-height:1.2;color:var(--accent)}
+.stat .kot span{font-size:.68rem;color:var(--sub)}
+.stat .baris{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.stat .baris span:last-child{font-weight:700}
+.stat .info{color:var(--sub);font-size:.85rem}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:.88rem}
+.drow button{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:8px;padding:2px 10px;cursor:pointer;font:inherit}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input{flex:1;min-width:0;padding:10px 12px}
+.addrow button{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
 
 /* PASANG APLIKASI */
 .ptabs{display:flex;gap:6px;margin:12px 0}
@@ -329,10 +345,42 @@ body.home .foot{flex:none}
     <div id="adminOn" hidden>
       <h3>Mode admin aktif</h3>
       <p class="msub" id="adminWho"></p>
+
+      <h4 class="shead">Pengguna aplikasi</h4>
+      <div class="stat" id="adminStat">Memuat…</div>
+
+      <h4 class="shead">Daftar daerah</h4>
+      <div id="adminDaerah"></div>
+      <div class="addrow">
+        <input id="daerahBaru" type="text" placeholder="Tambah daerah" maxlength="40" autocomplete="off">
+        <button type="button" id="daerahTambah">Tambah</button>
+      </div>
+      <p class="merr" id="daerahErr" role="alert"></p>
+
       <div class="mrow">
         <button type="button" id="adminClose">Tutup</button>
         <button type="button" class="go" id="adminOut">Keluar</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="mback" id="daerahModal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="daerahTitle">
+    <h3 id="daerahTitle">Dari daerah mana?</h3>
+    <p class="msub">Dipilih sekali saja, supaya kami tahu sebaran pemakai aplikasi. Tidak ada data pribadi yang diminta.</p>
+    <div class="pilih" id="daerahList"></div>
+    <div id="daerahLain" hidden>
+      <label for="daerahLainInput">Ketik nama kota/daerah</label>
+      <input id="daerahLainInput" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: Cirebon">
+      <p class="merr" id="daerahLainErr" role="alert"></p>
+      <div class="mrow">
+        <button type="button" id="daerahLainBatal">Kembali</button>
+        <button type="button" class="go" id="daerahLainSimpan">Simpan</button>
+      </div>
+    </div>
+    <div class="mrow" id="daerahBawah">
+      <button type="button" id="daerahLewati">Lewati dulu</button>
     </div>
   </div>
 </div>
@@ -372,6 +420,7 @@ body.home .foot{flex:none}
     <p class="tdesc">Materi ini dibuat agar konsumen mendapatkan informasi spesifikasi produk yang benar, kepuasan konsumen atas penjelasan Sales Associate terpenuhi, serta wawasan Sales Associate bertambah.</p>
     <p class="tdesc"><b>Dibuat oleh:</b> Reza Gustina</p>
     <p class="pnote">Materi bersifat panduan internal. Kalau ada yang tidak sesuai, kirim lewat menu Kirim Masukan.</p>
+    <p class="pnote">Aplikasi mencatat jumlah perangkat dan daerah pengguna secara anonim, tanpa nama, nomor HP, lokasi GPS, atau isi pencarian.</p>
     <div class="mrow">
       <button type="button" class="go" id="tentangClose">Tutup</button>
     </div>
@@ -533,6 +582,7 @@ body.home .foot{flex:none}
 })();
 </script>
 <script>
+/* Login admin + statistik pengguna + kelola daftar daerah */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var btn = $("adminBtn"), modal = $("adminModal"), off = $("adminOff"), on = $("adminOn");
@@ -565,11 +615,146 @@ body.home .foot{flex:none}
     on.hidden = !aktif;
     if (aktif) $("adminWho").textContent = "Masuk sebagai " + window.SA_ADMIN.email;
   }
+
+  /* ---------- Statistik pengguna ---------- */
+  function sbAdmin(path, opt){
+    opt = opt || {};
+    var h = {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + (window.SA_ADMIN ? window.SA_ADMIN.token : SUPABASE_KEY),
+      "Content-Type": "application/json"
+    };
+    if (opt.prefer) h.Prefer = opt.prefer;
+    return fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: opt.method || "GET",
+      headers: h,
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+      cache: "no-store"
+    });
+  }
+  function el(tag, cls, teks){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (teks !== undefined) n.textContent = teks;
+    return n;
+  }
+  function kotak(angka, label){
+    var k = el("div", "kot");
+    k.appendChild(el("b", "", String(angka)));
+    k.appendChild(el("span", "", label));
+    return k;
+  }
+
+  function muatStat(){
+    var box = $("adminStat");
+    box.textContent = "Memuat…";
+    sbAdmin("perangkat?select=daerah,terakhir&limit=10000")
+    .then(function(r){
+      if (r.status === 401 || r.status === 403) throw new Error("sesi");
+      if (!r.ok) throw new Error("gagal");
+      return r.json();
+    })
+    .then(function(rows){
+      var sekarang = Date.now();
+      var hari = 24 * 3600 * 1000;
+      var hariIni = 0, minggu = 0, per = {};
+      rows.forEach(function(x){
+        var t = new Date(x.terakhir).getTime();
+        if (sekarang - t < hari) hariIni++;
+        if (sekarang - t < 7 * hari) minggu++;
+        var d = x.daerah || "Belum memilih";
+        per[d] = (per[d] || 0) + 1;
+      });
+      box.textContent = "";
+      var big = el("div", "big");
+      big.appendChild(kotak(rows.length, "Total perangkat"));
+      big.appendChild(kotak(minggu, "Aktif 7 hari"));
+      big.appendChild(kotak(hariIni, "Aktif hari ini"));
+      box.appendChild(big);
+      var nama = Object.keys(per).sort(function(a, b){ return per[b] - per[a]; });
+      if (!nama.length){
+        box.appendChild(el("p", "info", "Belum ada data."));
+        return;
+      }
+      var kepala = el("p", "info", "Per daerah:");
+      kepala.style.margin = "12px 0 2px";
+      box.appendChild(kepala);
+      nama.forEach(function(n){
+        var b = el("div", "baris");
+        b.appendChild(el("span", "", n));
+        b.appendChild(el("span", "", String(per[n])));
+        box.appendChild(b);
+      });
+      var cat = el("p", "info", "Dihitung per perangkat/browser, bukan per orang.");
+      cat.style.marginTop = "8px";
+      cat.style.fontSize = ".75rem";
+      box.appendChild(cat);
+    })
+    .catch(function(e){
+      box.textContent = e.message === "sesi"
+        ? "Sesi admin habis. Keluar lalu masuk lagi."
+        : "Gagal memuat data. Cek koneksi atau pastikan SQL sudah dijalankan.";
+    });
+  }
+
+  /* ---------- Kelola daftar daerah ---------- */
+  var dErr = $("daerahErr");
+  function muatDaerah(){
+    var box = $("adminDaerah");
+    box.textContent = "Memuat…";
+    sbAdmin("daerah?select=id,nama&order=urutan.asc,id.asc")
+    .then(function(r){ if (!r.ok) throw new Error("gagal"); return r.json(); })
+    .then(function(rows){
+      box.textContent = "";
+      if (!rows.length){ box.appendChild(el("p", "info", "Daftar masih kosong.")); return; }
+      rows.forEach(function(x){
+        var b = el("div", "drow");
+        b.appendChild(el("span", "", x.nama));
+        var h = el("button", "", "Hapus");
+        h.type = "button";
+        h.setAttribute("aria-label", "Hapus " + x.nama);
+        h.addEventListener("click", function(){
+          if (!window.confirm('Hapus "' + x.nama + '" dari daftar pilihan? Data perangkat yang sudah tercatat tidak ikut terhapus.')) return;
+          dErr.textContent = "";
+          sbAdmin("daerah?id=eq." + x.id, { method: "DELETE", prefer: "return=minimal" })
+          .then(function(r){ if (!r.ok) throw new Error(); muatDaerah(); })
+          .catch(function(){ dErr.textContent = "Gagal menghapus. Coba lagi."; });
+        });
+        b.appendChild(h);
+        box.appendChild(b);
+      });
+    })
+    .catch(function(){ box.textContent = "Gagal memuat daftar daerah."; });
+  }
+  $("daerahTambah").addEventListener("click", function(){
+    var inp = $("daerahBaru");
+    var nama = inp.value.trim();
+    dErr.textContent = "";
+    if (!nama) return;
+    var jumlah = $("adminDaerah").querySelectorAll(".drow").length;
+    sbAdmin("daerah", { method: "POST", prefer: "return=minimal", body: { nama: nama, urutan: jumlah + 1 } })
+    .then(function(r){
+      if (r.status === 409){ dErr.textContent = "Daerah itu sudah ada."; return; }
+      if (!r.ok) throw new Error();
+      inp.value = "";
+      muatDaerah();
+    })
+    .catch(function(){ dErr.textContent = "Gagal menambah. Coba lagi."; });
+  });
+
+  function muatAdmin(){
+    if (!window.SA_ADMIN) return;
+    $("daerahErr").textContent = "";
+    muatStat();
+    muatDaerah();
+  }
+
   function open(){
     err.textContent = "";
     paint();
     modal.hidden = false;
     if (!window.SA_ADMIN) $("adminEmail").focus();
+    else muatAdmin();
   }
   function close(){
     modal.hidden = true;
@@ -611,6 +796,7 @@ body.home .foot{flex:none}
       });
       $("adminPass").value = "";
       paint();
+      muatAdmin();
     })
     .catch(function(){
       err.textContent = "Gagal terhubung. Periksa koneksi, lalu coba lagi.";
@@ -623,6 +809,111 @@ body.home .foot{flex:none}
 
   load();
   paint();
+})();
+</script>
+<script>
+/* Pencatat perangkat anonim + pilihan daerah saat pertama dibuka */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var DEV_KEY = "sa_dev", DAE_KEY = "sa_daerah", SKIP_KEY = "sa_skip_daerah";
+  var modal = $("daerahModal");
+  if (!modal || typeof SUPABASE_URL === "undefined") return;
+
+  function simpanLokal(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function ambilLokal(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  function idPerangkat(){
+    var d = ambilLokal(DEV_KEY);
+    if (!d){
+      d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      simpanLokal(DEV_KEY, d);
+    }
+    return d;
+  }
+
+  function catat(daerah){
+    var dev = idPerangkat();
+    fetch(SUPABASE_URL + "/rest/v1/rpc/catat_perangkat", {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        p_id: dev,
+        p_ua: (navigator.userAgent || "").slice(0, 200),
+        p_daerah: daerah || null
+      })
+    }).catch(function(){});
+  }
+
+  function tutup(){ modal.hidden = true; }
+
+  function pilih(nama){
+    nama = (nama || "").trim().slice(0, 40);
+    if (!nama) return;
+    simpanLokal(DAE_KEY, nama);
+    catat(nama);
+    tutup();
+  }
+
+  function tampilkan(daftar){
+    var list = $("daerahList");
+    list.textContent = "";
+    daftar.forEach(function(n){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = n;
+      b.addEventListener("click", function(){ pilih(n); });
+      list.appendChild(b);
+    });
+    var lain = document.createElement("button");
+    lain.type = "button";
+    lain.textContent = "Lainnya (ketik sendiri)";
+    lain.addEventListener("click", function(){
+      list.hidden = true;
+      $("daerahBawah").hidden = true;
+      $("daerahLain").hidden = false;
+      $("daerahLainInput").focus();
+    });
+    list.appendChild(lain);
+    modal.hidden = false;
+  }
+
+  $("daerahLainBatal").addEventListener("click", function(){
+    $("daerahLain").hidden = true;
+    $("daerahList").hidden = false;
+    $("daerahBawah").hidden = false;
+    $("daerahLainErr").textContent = "";
+  });
+  $("daerahLainSimpan").addEventListener("click", function(){
+    var v = $("daerahLainInput").value.trim();
+    if (v.length < 3){ $("daerahLainErr").textContent = "Isi nama kota/daerah minimal 3 huruf."; return; }
+    pilih(v);
+  });
+  $("daerahLewati").addEventListener("click", function(){
+    try{ sessionStorage.setItem(SKIP_KEY, "1"); }catch(e){}
+    tutup();
+  });
+
+  var tersimpan = ambilLokal(DAE_KEY);
+  catat(tersimpan);
+
+  var dilewati = false;
+  try{ dilewati = sessionStorage.getItem(SKIP_KEY) === "1"; }catch(e){}
+  if (tersimpan || dilewati) return;
+
+  setTimeout(function(){
+    fetch(SUPABASE_URL + "/rest/v1/daerah?select=nama&order=urutan.asc,id.asc", {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+      cache: "no-store"
+    })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(rows){ tampilkan(rows.map(function(x){ return x.nama; })); })
+    .catch(function(){});
+  }, 900);
 })();
 </script>
 <script>
