@@ -1,9 +1,9 @@
-/* Tema Blibli: header biru + ornamen gelombang */
+/* Tema Blibli: header biru + ornamen gelombang + petir */
 :root{--hero:linear-gradient(160deg,#0B5BD3 0%,#0A3FA8 100%)}
 .hero{
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cpath d='M4 24C6 10 14 4 22 6C20 18 12 26 4 24Z' fill='%23F47B30'/%3E%3Cpath d='M26 16C32 4 44 2 52 8C46 20 34 24 26 16Z' fill='%235CB85C'/%3E%3C/svg%3E")
-    no-repeat right 66px top calc(12px + env(safe-area-inset-top)) / 54px 34px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50'%3E%3Cpath d='M42 4L22 28H36L30 46L56 20H42Z' fill='%23FFD93B'/%3E%3Cpath d='M62 10L54 22H60L57 32L68 18H62Z' fill='%23FFFFFF'/%3E%3C/svg%3E")
+    no-repeat right 62px top calc(10px + env(safe-area-inset-top)) / 64px 40px,
     var(--hero);
 }
 .hero::after{
