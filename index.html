@@ -75,7 +75,7 @@ body.adm .menubtn .dot{display:block}
 #home{display:none;margin-bottom:8px}
 body.home #home{display:block}
 body.home #results .empty{display:none}
-.tlabel{margin:2px 0 10px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.tlabel{margin:0 0 8px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
 #topik{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .topik{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:136px;padding:16px;border-radius:24px;border:1px solid var(--line);background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--c) 24%,transparent),transparent 65%),var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:scale .25s var(--ease)}
 .topik:active{scale:.97}
@@ -151,29 +151,30 @@ main{padding:16px 16px 48px;max-width:720px;margin:0 auto}
 .prod.info{cursor:pointer;border-style:dashed}
 .prod.info:active{scale:.97}
 .prod.info small{display:block}
-/* RINGKAS: beranda tidak terlalu panjang */
-#produk{gap:10px;margin-bottom:16px}
-.prod{min-height:70px;padding:12px 14px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;border-radius:20px}
-.prod .ic{width:38px;height:38px;padding:9px;border-radius:13px}
-.prod b{font-size:1rem}
+/* RINGKAS: beranda dibuat padat supaya footer di bawah ikut terlihat */
+#produk{gap:8px;margin-bottom:10px}
+.prod{min-height:54px;padding:8px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;border-radius:18px}
+.prod .ic{width:32px;height:32px;padding:7px;border-radius:11px}
+.prod b{font-size:.95rem}
 .prod small{display:none}
-.prod:nth-child(1){grid-row:span 2;min-height:150px;flex-direction:column;align-items:flex-start;justify-content:space-between}
-.prod:nth-child(1) .ic{width:46px;height:46px;padding:11px;border-radius:15px}
-.prod:nth-child(1) b{font-size:1.15rem}
-#topik{gap:10px}
-#topik .topik{min-height:0;padding:12px 14px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;border-radius:20px}
+.prod.info small{display:block;margin-top:1px;font-size:.68rem;line-height:1.25}
+.prod:nth-child(1){grid-row:span 2;min-height:0;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.prod:nth-child(1) .ic{width:38px;height:38px;padding:9px;border-radius:13px}
+.prod:nth-child(1) b{font-size:1.05rem}
+#topik{gap:8px}
+#topik .topik{min-height:0;padding:8px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;border-radius:18px}
 #topik .topik:nth-child(1),#topik .topik:nth-child(4){grid-column:auto;min-height:0}
-#topik .topik .ic{width:38px;height:38px;padding:9px;border-radius:13px}
+#topik .topik .ic{width:32px;height:32px;padding:7px;border-radius:11px}
 #topik .topik span{min-width:0}
-#topik .topik b{margin-top:0;font-size:1rem}
-#topik .topik small{font-size:.7rem;line-height:1.3}
+#topik .topik b{margin-top:0;font-size:.95rem}
+#topik .topik small{font-size:.68rem;line-height:1.25}
 /* BERANDA ISI LAYAR OTOMATIS: kotak melebar mengisi ruang, mengecil kalau bertambah */
 body.home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body.home .hero,body.home .filters{flex:none}
-body.home main{flex:1 1 auto;display:flex;flex-direction:column;width:100%;padding-bottom:16px}
+body.home main{flex:1 1 auto;display:flex;flex-direction:column;width:100%;padding-top:12px;padding-bottom:10px}
 body.home #home{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:0}
 body.home #status:empty{display:none}
-body.home #produk,body.home #topik{flex:1 1 0;grid-auto-rows:minmax(70px,1fr)}
+body.home #produk,body.home #topik{flex:1 1 0;grid-auto-rows:minmax(54px,1fr)}
 body.home #topik{margin-bottom:0}
 .pilih{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .pilih button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:650;text-align:left;cursor:pointer}
