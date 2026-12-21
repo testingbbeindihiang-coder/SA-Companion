@@ -220,6 +220,12 @@ body.home .foot{flex:none}
 .foot-body{background:var(--fw3);margin-top:-1px;padding:4px 16px calc(14px + env(safe-area-inset-bottom));font-size:.78rem;line-height:1.5}
 .foot-body b{font-weight:650}
 .foot-body small{display:block;font-size:.72rem;color:rgba(255,255,255,.82)}
+
+/* FOOTER SELALU DI DASAR LAYAR: halaman minimal setinggi layar, isi mengambil sisa ruang, footer terdorong ke bawah (juga saat hasil kosong) */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.hero,.filters{flex:none}
+main{flex:1 0 auto;width:100%}
+.foot{flex:none;margin-top:auto}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <link rel="stylesheet" href="tema.css">
