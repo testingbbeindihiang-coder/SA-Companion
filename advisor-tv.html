@@ -8,7 +8,6 @@
 <script>try{var t=localStorage.getItem("sa_tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <title>Product Advisor TV | SA Companion</title>
 <style>
-
 :root{--bg:#f4f7fb;--card:#fff;--text:#0b1220;--sub:#5a6781;--line:#e1e9f3;--accent:#0777b8;--accent2:#00a6e6;--field:rgba(255,255,255,.94);--fieldline:rgba(255,255,255,.7);--tint:rgba(7,119,184,.10);--hero:linear-gradient(160deg,#0095DA 0%,#2aa8e6 55%,#7cc8f0 100%);--shadow:0 1px 2px rgba(15,35,70,.05),0 12px 28px -14px rgba(15,35,70,.22);--t1:#0f766e;--t2:#6d28d9;--t3:#c2410c;--t4:#b45309;--ease:cubic-bezier(.22,1,.36,1)}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"]){--bg:#080d1a;--card:#0f1730;--text:#eef2ff;--sub:#8e9bbd;--line:rgba(255,255,255,.08);--accent:#4db8f0;--accent2:#7dd3fc;--field:rgba(255,255,255,.07);--fieldline:rgba(255,255,255,.14);--tint:rgba(77,184,240,.16);--hero:linear-gradient(160deg,#0a5f9e 0%,#0e3b6b 55%,#0b1a33 100%);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);--t1:#5eead4;--t2:#c4b5fd;--t3:#fdba74;--t4:#fcd34d}
@@ -46,8 +45,6 @@ small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
 .bar svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>
-/* warna header sama dengan beranda */
-/* Tema Blibli v2: header biru, petir transparan, gelombang + garis kuning */
 :root{--hero:linear-gradient(160deg,#0B5BD3 0%,#0A3FA8 100%)}
 .hero::before{display:none}
 .hero{
@@ -73,7 +70,6 @@ small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
 <div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg>Isi kebutuhan pelanggan di bawah</div>
 </header>
 <main>
-
 <section class="card">
 <h2>1. Kebutuhan utama</h2>
 <label for="distance">Jarak nonton</label>
@@ -96,8 +92,6 @@ small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
 <summary>Mode lengkap (opsional)</summary>
 <section class="card">
 <h2>2. Informasi tambahan</h2>
-<label for="budget">Anggaran pelanggan</label>
-<input id="budget" type="text" placeholder="Contoh: 4 juta">
 <label for="room">Kondisi ruangan</label>
 <select id="room">
 <option value="normal">Biasa atau redup</option>
@@ -109,7 +103,7 @@ small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
 <option value="google">Google TV atau Android TV</option>
 <option value="smart">Smart TV apa saja</option>
 </select>
-<small>Anggaran dan kondisi ruangan hanya jadi catatan. Materi belum memuat harga.</small>
+<small>Kondisi ruangan menjadi pertimbangan saat konsultasi. Pastikan spesifikasi resmi produk sebelum menawarkan.</small>
 </section>
 </details>
 <button id="recommend">Cari Rekomendasi TV</button>
@@ -165,7 +159,6 @@ function recommend(products, distance, use, want) {
   const all = products.map(parseTV);
   const [min, max] = SIZE[distance];
   const list = all.filter(tv => tv.size >= min && tv.size <= max && matchOS(tv, want))
-    // Jarak dekat: ukuran terkecil dulu, supaya TV 32 inci tidak tenggelam.
     .sort((a, b) => (distance === "near" ? a.size - b.size : 0) || score(b, use, distance) - score(a, use, distance) || b.size - a.size || a.title.localeCompare(b.title));
   return {list:list, skipped:all.filter(tv => tv.size === null).length, min:min, max:max};
 }
@@ -193,7 +186,7 @@ function render(data) {
   results.innerHTML = "";
   const range = data.max >= 120 ? data.min + " inci ke atas" : data.min + "–" + data.max + " inci";
   add(results, "p", "", "Ukuran yang disarankan: " + range + ". Ditemukan " + data.list.length + " TV.");
-  if ($("budget").value.trim()) add(results, "div", "notice", "Anggaran pelanggan: " + $("budget").value.trim() + ". Cek harga terbaru sebelum menawarkan.");
+
   if ($("room").value === "bright") add(results, "div", "notice", "Ruangan terang: bandingkan kecerahan layar dan posisi jendela.");
   if (data.skipped) add(results, "div", "notice", data.skipped + " materi TV tidak ikut disaring karena ukuran layarnya tidak tertulis.");
   if (!data.list.length) {
