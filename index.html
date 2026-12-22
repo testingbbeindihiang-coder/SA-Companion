@@ -226,6 +226,11 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .hero,.filters{flex:none}
 main{flex:1 0 auto;width:100%}
 .foot{flex:none;margin-top:auto}
+#advisorBtn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:18px;border:1px solid var(--accent);background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+#advisorBtn .ic{width:28px;height:28px;flex:none;color:var(--accent)}
+#advisorBtn small,#advisorModal .pilih small{display:block;font-size:.76rem;font-weight:500;color:var(--sub)}
+#advisorModal .pilih a,#advisorModal .pilih button{display:block;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:650;text-align:left;text-decoration:none}
+#advisorModal .pilih button:disabled{opacity:.5;cursor:default}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <link rel="stylesheet" href="tema.css">
@@ -303,6 +308,7 @@ main{flex:1 0 auto;width:100%}
       <button type="button" class="prod p3" data-k="mesin cuci" data-nama="Mesin Cuci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4.5"/><path d="M8 6h.01M11 6h.01"/></svg><span><b>Mesin Cuci</b><small>Spesifikasi &amp; teknologi</small></span></button>
       <div class="prod p4 info" id="prodLain" role="button" tabindex="0" aria-label="Produk lain, buka kolom pencarian"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span><b>Produk lain?</b><small>Cari lewat kolom pencarian di atas, contoh: microwave, AC, dispenser</small></span></div>
     </div>
+    <button type="button" id="advisorBtn" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Product Advisor</b><small>Bantu pilih produk sesuai kebutuhan pelanggan</small></span></button>
     <p class="tlabel">Layanan</p>
     <div id="topik">
       <button class="topik t1" data-p="VAS" data-k="instalasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg><span><b>Instalasi</b><small>Materi VAS</small></span></button>
@@ -429,6 +435,21 @@ main{flex:1 0 auto;width:100%}
     <p class="pnote">Aplikasi mencatat jumlah perangkat dan daerah pengguna secara anonim, tanpa nama, nomor HP, lokasi GPS, atau isi pencarian.</p>
     <div class="mrow">
       <button type="button" class="go" id="tentangClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="mback" id="advisorModal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="advisorTitle">
+    <h3 id="advisorTitle">Product Advisor</h3>
+    <p class="msub">Pelanggan mencari produk apa?</p>
+    <div class="pilih">
+      <a href="advisor-ac.html">AC<small>Mulai konsultasi</small></a>
+      <button type="button" disabled>TV<small>Segera hadir</small></button>
+      <button type="button" disabled>Kulkas<small>Segera hadir</small></button>
+    </div>
+    <div class="mrow">
+      <button type="button" id="advisorBatal">Batal</button>
     </div>
   </div>
 </div>
@@ -1325,6 +1346,20 @@ if ('serviceWorker' in navigator) {
 
   setTimeout(intip, AWAL);
   setInterval(intip, JEDA);
+})();
+</script>
+<script>
+/* Product Advisor: kartu di beranda + pilihan produk */
+(function(){
+  var btn = document.getElementById("advisorBtn");
+  var modal = document.getElementById("advisorModal");
+  if (!btn || !modal) return;
+  function tutup(){ modal.hidden = true; btn.focus(); }
+  btn.addEventListener("click", function(){ modal.hidden = false; });
+  document.getElementById("advisorBatal").addEventListener("click", tutup);
+  modal.addEventListener("click", function(e){ if (e.target === modal) tutup(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !modal.hidden) tutup(); });
+  window.addEventListener("pageshow", function(){ modal.hidden = true; });
 })();
 </script>
 </body>
