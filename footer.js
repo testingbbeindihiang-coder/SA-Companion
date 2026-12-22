@@ -10,7 +10,7 @@
       if (getComputedStyle(el).position !== "fixed") continue;
       var r = el.getBoundingClientRect();
       if (/Beranda/.test(el.textContent) && /Alat|Advisor|Materi/.test(el.textContent) &&
-              r.height > 0 && r.height < 180 && r.bottom > innerHeight - 120) return el;
+          r.height > 0 && r.height < 180 && r.bottom > innerHeight - 120) return el;
     }
     return null;
   }
@@ -44,11 +44,16 @@
     document.body.appendChild(f);
 
     function ukur() {
+      // Samakan jarak menu ke tepi bawah layar (termasuk PWA iPhone)
+      var jarak = f.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom;
+      var posisi = parseFloat(getComputedStyle(menu).bottom) || 0;
+      menu.style.setProperty("bottom", posisi - (jarak - 22) + "px", "important");
       var tinggi = innerHeight - menu.getBoundingClientRect().top + 26;
       f.style.height = tinggi + "px";
       document.body.style.paddingBottom = tinggi + 24 + "px";
     }
     ukur();
+    setTimeout(ukur, 1000);
     addEventListener("resize", ukur);
     return true;
   }
