@@ -140,6 +140,8 @@ const $ = id => document.getElementById(id);
 
 const PK_CLASSES = [0.5, 0.75, 1, 1.5, 2];
 const PK_LABEL = {0.5:"½ PK", 0.75:"¾ PK", 1:"1 PK", 1.5:"1½ PK", 2:"2 PK"};
+// Kapasitas pendinginan umum per kelas PK (BTU/jam), tidak berkelipatan lurus.
+const PK_BTU = {0.5:5000, 0.75:7000, 1:9000, 1.5:12000, 2:18000};
 const PK_TEXT = "(1\\s*1\\/2|1\\s*½|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|½|¾)\\s*PK\\b";
 
 function toPK(text) {
@@ -157,17 +159,17 @@ function getPK(title, content) {
   return match ? toPK(match[1]) : null;
 }
 
-// Satu kelas saja: kelas terkecil yang mencukupi estimasi kebutuhan.
-function getRecommendedPK(target) {
-  const found = PK_CLASSES.find(pk => pk >= target - 0.001);
+// Satu kelas saja: kelas terkecil yang kapasitas BTU-nya mencukupi.
+function getRecommendedPK(btu) {
+  const found = PK_CLASSES.find(pk => PK_BTU[pk] >= btu - 1);
   return found === undefined ? null : found;
 }
 
-function estimatePK(area, people, sun) {
+function estimateBTU(area, people, sun) {
   let btu = area * 500;
   btu += Math.max(0, people - 2) * 600;
   if (sun === "high") btu *= 1.15;
-  return btu / 9000;
+  return Math.round(btu);
 }
 
 async function loadProducts() {
@@ -195,7 +197,7 @@ async function loadProducts() {
   return data;
 }
 
-function renderProducts(products, target) {
+function renderProducts(products, btu) {
   const valid = products.map(product => ({
     ...product,
     pk:getPK(product.title, product.content)
@@ -204,13 +206,29 @@ function renderProducts(products, target) {
   const results = $("results");
   results.innerHTML = "";
 
-  const format = value => value.toFixed(2).replace(".", ",");
-  const recommended = getRecommendedPK(target);
+  const recommended = getRecommendedPK(btu);
 
   const intro = document.createElement("p");
-  intro.innerHTML = "<b>Estimasi kebutuhan:</b> " + format(target) + " PK<br><b>Rekomendasi kapasitas:</b> " +
+  intro.innerHTML = "<b>Estimasi kebutuhan:</b> " + btu.toLocaleString("id-ID") + " BTU/jam<br><b>Rekomendasi kapasitas:</b> " +
     (recommended === null ? "di atas 2 PK" : PK_LABEL[recommended]);
   results.appendChild(intro);
+
+  const addNotice = text => {
+    const el = document.createElement("div");
+    el.className = "notice";
+    el.textContent = text;
+    results.appendChild(el);
+  };
+
+  const va = $("power").value;
+  if (recommended !== null && ((va === "450" && recommended >= 0.75) || (va === "900" && recommended >= 1.5))) {
+    addNotice("Perhatian: daya rumah " + va + " VA mungkin tidak cukup untuk AC " + PK_LABEL[recommended] + ". Cek daya input (watt) unit dan pemakaian listrik lain di rumah.");
+  }
+
+  const skipped = products.length - valid.length;
+  if (skipped > 0) {
+    addNotice(skipped + " materi AC tidak ikut disaring karena kapasitas PK-nya tidak tertulis.");
+  }
 
   const matches = valid.filter(product => product.pk === recommended);
 
@@ -224,7 +242,7 @@ function renderProducts(products, target) {
     return;
   }
 
-  matches.slice(0,5).forEach(product => {
+  matches.forEach(product => {
     const box = document.createElement("div");
     box.className = "result";
     const tag = document.createElement("span");
@@ -265,8 +283,8 @@ $("recommend").addEventListener("click", async () => {
       $("status").textContent = "Koneksi berhasil, tetapi belum ada data AC aktif pada kategori Spesifikasi.";
       return;
     }
-    const target = estimatePK(area,people,$("sun").value);
-    renderProducts(products,target);
+    const btu = estimateBTU(area,people,$("sun").value);
+    renderProducts(products,btu);
     $("status").textContent = "Data berhasil dimuat. Periksa kembali kecocokan produk sebelum menawarkan.";
   } catch(error) {
     $("status").textContent = error.message || "Terjadi kesalahan saat mengambil data.";
