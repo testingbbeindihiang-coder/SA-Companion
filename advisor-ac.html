@@ -3,35 +3,76 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B5BD3">
+<script>try{var t=localStorage.getItem("sa_tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <title>Product Advisor AC | SA Companion</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f6fa;color:#172b3d;font-family:Arial,sans-serif}
-main{max-width:600px;margin:auto;padding:22px 16px 40px}
-header{background:linear-gradient(135deg,#008bd0,#0065a5);color:white;padding:24px;border-radius:18px;margin-bottom:18px}
-h1{font-size:25px;margin:0 0 6px}
-header p{margin:0;font-size:14px;opacity:.9}
-.card{background:white;border:1px solid #e1e8ef;border-radius:15px;padding:18px;margin-bottom:14px}
-h2{font-size:19px;margin:0 0 12px}
-label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-input,select{width:100%;padding:12px;border:1px solid #ccd7e1;border-radius:9px;font-size:16px;background:white;color:#172b3d}
-button{width:100%;border:0;border-radius:10px;background:#008bd0;color:white;padding:14px;font-size:16px;font-weight:bold;margin-top:18px;cursor:pointer}
-button:disabled{opacity:.5}
-small,.muted{color:#66788a;font-size:13px;line-height:1.5}
-#status{font-size:14px;margin:12px 0;color:#526579;overflow-wrap:anywhere}
-.result{border:1px solid #dce7ef;border-radius:12px;padding:14px;margin-top:12px}
-.result h3{margin:0 0 6px;font-size:16px}
-.tag{display:inline-block;background:#e7f5ff;color:#006ba8;padding:4px 9px;border-radius:20px;font-size:12px;margin-bottom:8px}
-.notice{background:#fff8e8;border:1px solid #f0dfb4;padding:12px;border-radius:10px;margin-top:14px;font-size:13px;line-height:1.5}
+
+:root{--bg:#f4f7fb;--card:#fff;--text:#0b1220;--sub:#5a6781;--line:#e1e9f3;--accent:#0777b8;--accent2:#00a6e6;--field:rgba(255,255,255,.94);--fieldline:rgba(255,255,255,.7);--tint:rgba(7,119,184,.10);--hero:linear-gradient(160deg,#0095DA 0%,#2aa8e6 55%,#7cc8f0 100%);--shadow:0 1px 2px rgba(15,35,70,.05),0 12px 28px -14px rgba(15,35,70,.22);--t1:#0f766e;--t2:#6d28d9;--t3:#c2410c;--t4:#b45309;--ease:cubic-bezier(.22,1,.36,1)}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]){--bg:#080d1a;--card:#0f1730;--text:#eef2ff;--sub:#8e9bbd;--line:rgba(255,255,255,.08);--accent:#4db8f0;--accent2:#7dd3fc;--field:rgba(255,255,255,.07);--fieldline:rgba(255,255,255,.14);--tint:rgba(77,184,240,.16);--hero:linear-gradient(160deg,#0a5f9e 0%,#0e3b6b 55%,#0b1a33 100%);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);--t1:#5eead4;--t2:#c4b5fd;--t3:#fdba74;--t4:#fcd34d}
+}
+:root[data-theme="dark"]{--bg:#080d1a;--card:#0f1730;--text:#eef2ff;--sub:#8e9bbd;--line:rgba(255,255,255,.08);--accent:#4db8f0;--accent2:#7dd3fc;--field:rgba(255,255,255,.07);--fieldline:rgba(255,255,255,.14);--tint:rgba(77,184,240,.16);--hero:linear-gradient(160deg,#0a5f9e 0%,#0e3b6b 55%,#0b1a33 100%);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);--t1:#5eead4;--t2:#c4b5fd;--t3:#fdba74;--t4:#fcd34d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 30px 30px}
+.brand{display:flex;align-items:center;gap:12px;padding-right:48px}
+.logo{width:56px;height:56px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 20px rgba(0,30,80,.3)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:1.22rem;line-height:1.2;color:#fff}
+.brand p{margin:2px 0 0;font-size:.8rem;color:rgba(255,255,255,.9)}
+.back{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:720px;margin:auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.card{background:radial-gradient(120% 90% at 0% 0%,var(--tint),transparent 62%),var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+h2{font-size:1.05rem;margin:0 0 4px}
+label{display:block;font-weight:600;font-size:.85rem;margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+summary{padding:14px 16px;margin-bottom:12px;border:1px dashed var(--line);border-radius:18px;background:var(--card);font-weight:600;font-size:.9rem;cursor:pointer}
+#recommend{width:100%;border:0;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:15px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -8px var(--accent)}
+#recommend:disabled{opacity:.5}
+small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
+#status{font-size:.85rem;margin:12px 0;color:var(--sub);overflow-wrap:anywhere}
+.result{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.result h3{margin:8px 0 0;font-size:1rem}
+.tag{display:inline-block;background:var(--tint);color:var(--accent);padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:800}
+.notice{border:1px solid var(--line);background:var(--tint);padding:12px;border-radius:16px;margin-top:14px;font-size:.82rem}
+.brand{margin-bottom:18px}
+.by{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 10px 3px 8px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);font-size:.7rem;font-weight:600}
+.by svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.bar{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:16px;background:var(--field);border:1px solid var(--fieldline);color:var(--sub);box-shadow:0 10px 30px -12px rgba(0,20,60,.45)}
+.bar svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style>
+/* warna header sama dengan beranda */
+/* Tema Blibli v2: header biru, petir transparan, gelombang + garis kuning */
+:root{--hero:linear-gradient(160deg,#0B5BD3 0%,#0A3FA8 100%)}
+.hero::before{display:none}
+.hero{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='230 -10 150 230'%3E%3Cpath d='M300 -10L238 118H290L262 214L372 70H318L350 -10Z' fill='%23FFFFFF' fill-opacity='.09'/%3E%3C/svg%3E")
+    no-repeat right -4px top -6px / auto 110%,
+    var(--hero);
+}
+.hero::after{
+  content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:130px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath d='M0 50C70 15 140 85 220 50S350 15 400 40V130H0Z' fill='%233FC1F5' fill-opacity='.3'/%3E%3Cpath d='M0 78C80 42 150 112 230 78S350 50 400 70V130H0Z' fill='%231A6FE8' fill-opacity='.55'/%3E%3Cpath d='M0 78C80 42 150 112 230 78S350 50 400 70' fill='none' stroke='%23FFD93B' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 104C90 80 170 130 260 104S350 92 400 98V130H0Z' fill='%23073B8F' fill-opacity='.7'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;
+}
 </style>
 </head>
 <body>
-<main>
-<header>
-<h1>Product Advisor AC</h1>
-<p>Bantu SA menentukan rekomendasi AC berdasarkan kebutuhan pelanggan.</p>
+<header class="hero">
+<a class="back" href="index.html" aria-label="Kembali ke beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="brand">
+<div class="logo"><img src="IMG_7290.jpeg" alt="Blibli Elektronik"></div>
+<div><h1>Product Advisor AC</h1><p>Rekomendasi AC sesuai kebutuhan</p>
+<span class="by"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Dibuat oleh: Reza Gustina</span></div>
+</div>
+<div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg>Isi kebutuhan pelanggan di bawah</div>
 </header>
+<main>
 
 <section class="card">
 <h2>1. Ukuran Ruangan</h2>
@@ -83,11 +124,12 @@ small,.muted{color:#66788a;font-size:13px;line-height:1.5}
 <option value="flexible">Fleksibel</option>
 </select>
 <small>Anggaran, daya listrik, dan pola penggunaan dicatat sebagai bahan konsultasi. Data produk yang tersedia saat ini belum cukup untuk memastikan harga dan konsumsi listrik.</small>
+
+</section>
+</details>
 <button id="recommend">Cari Rekomendasi AC</button>
 <div id="status" aria-live="polite"></div>
 <div id="results"></div>
-</section>
-</details>
 </main>
 
 <script>
