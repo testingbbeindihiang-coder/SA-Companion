@@ -165,7 +165,8 @@ function recommend(products, distance, use, want) {
   const all = products.map(parseTV);
   const [min, max] = SIZE[distance];
   const list = all.filter(tv => tv.size >= min && tv.size <= max && matchOS(tv, want))
-    .sort((a, b) => score(b, use, distance) - score(a, use, distance) || b.size - a.size || a.title.localeCompare(b.title));
+    // Jarak dekat: ukuran terkecil dulu, supaya TV 32 inci tidak tenggelam.
+    .sort((a, b) => (distance === "near" ? a.size - b.size : 0) || score(b, use, distance) - score(a, use, distance) || b.size - a.size || a.title.localeCompare(b.title));
   return {list:list, skipped:all.filter(tv => tv.size === null).length, min:min, max:max};
 }
 
