@@ -231,6 +231,21 @@ main{flex:1 0 auto;width:100%}
 #advisorBtn small,#advisorModal .pilih small{display:block;font-size:.76rem;font-weight:500;color:var(--sub)}
 #advisorModal .pilih a,#advisorModal .pilih button{display:block;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:650;text-align:left;text-decoration:none}
 #advisorModal .pilih button:disabled{opacity:.5;cursor:default}
+
+/* BERANDA RINGKAS: tiga produk sejajar, advisor menonjol, kata motivasi */
+body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto}
+#produk .prod:not(.info){grid-column:auto;grid-row:auto;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 4px;text-align:center}
+#produk .prod:not(.info) .ic{width:40px;height:40px;padding:9px;border-radius:13px}
+#produk .prod:not(.info) b{font-size:.85rem}
+#produk .prod.info{grid-column:1/-1;border-style:solid}
+#advisorBtn{margin-top:2px;padding:18px 16px;border:0;border-radius:20px;background:linear-gradient(135deg,#0a5f9e,#0095da);color:#fff;box-shadow:0 8px 20px rgba(0,110,180,.3)}
+#advisorBtn .ic{color:#fff}
+#advisorBtn span{flex:1}
+#advisorBtn small{color:#e4f4ff}
+#advisorBtn::after{content:"\2192";font-size:1.3rem}
+.motivasi{margin:0 0 6px;padding:14px 16px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,#ffd400 24%,transparent),transparent 65%),var(--card);box-shadow:var(--shadow)}
+.motivasi small{display:block;margin-bottom:4px;font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.motivasi p{margin:0;font-size:.92rem;font-weight:600;line-height:1.4}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <link rel="stylesheet" href="tema.css">
@@ -306,9 +321,10 @@ main{flex:1 0 auto;width:100%}
       <button type="button" class="prod p1" data-k="kulkas" data-nama="Kulkas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 10h12M9 6v1.5M9 13v3"/></svg><span><b>Kulkas</b><small>Spesifikasi &amp; teknologi</small></span></button>
       <button type="button" class="prod p2" data-k="tv" data-nama="TV"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>TV</b><small>Spesifikasi &amp; teknologi</small></span></button>
       <button type="button" class="prod p3" data-k="mesin cuci" data-nama="Mesin Cuci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4.5"/><path d="M8 6h.01M11 6h.01"/></svg><span><b>Mesin Cuci</b><small>Spesifikasi &amp; teknologi</small></span></button>
-      <div class="prod p4 info" id="prodLain" role="button" tabindex="0" aria-label="Produk lain, buka kolom pencarian"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span><b>Produk lain?</b><small>Cari lewat kolom pencarian di atas, contoh: microwave, AC, dispenser</small></span></div>
+      <div class="prod p4 info" id="prodLain" role="button" tabindex="0" aria-label="Produk lain, buka kolom pencarian"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span><b>Produk lain?</b><small>Cari microwave, AC, dispenser</small></span></div>
     </div>
     <button type="button" id="advisorBtn" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Product Advisor</b><small>Bantu pilih produk sesuai kebutuhan pelanggan</small></span></button>
+    <div class="motivasi"><small>Semangat hari ini</small><p id="kataHariIni"></p></div>
     <p class="tlabel">Layanan</p>
     <div id="topik">
       <button class="topik t1" data-p="VAS" data-k="instalasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg><span><b>Instalasi</b><small>Materi VAS</small></span></button>
@@ -329,7 +345,7 @@ main{flex:1 0 auto;width:100%}
     <path d="M0 52 C70 34 130 34 195 48 C260 62 330 58 400 46" fill="none" stroke="#FFD400" stroke-width="2" vector-effect="non-scaling-stroke"/>
   </svg>
   <div class="foot-body">
-    <b>SA Companion</b> · <span id="appVer">Versi 1.4</span>
+    <b>SA Companion</b> · <span id="appVer">Versi 1.5</span>
     <small>Last update <span id="footLast">Memuat…</span></small>
   </div>
 </footer>
@@ -1417,6 +1433,50 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   });
   document.getElementById("navTutup").onclick = tutup;
   sheet.addEventListener("click", function(e){ if (e.target === sheet) tutup(); });
+})();
+</script>
+<script>
+/* Kata motivasi: ganti tiap hari, berulang setelah daftar habis */
+(function(){
+  var daftar = [
+  "Dengarkan dulu kebutuhannya, baru tawarkan produknya.",
+  "Satu penolakan bukan akhir, cuma ada pertanyaan yang belum terjawab.",
+  "Pelanggan membeli karena percaya, bukan karena dipaksa.",
+  "Target besar dicapai lewat satu pelanggan demi satu pelanggan.",
+  "Kenali produkmu, percaya dirimu ikut naik.",
+  "Senyum pertama sering menentukan obrolan berikutnya.",
+  "Jangan jual fitur, jelaskan manfaatnya.",
+  "Pertanyaan yang tepat lebih kuat daripada penjelasan yang panjang.",
+  "Jujur hari ini, pelanggan kembali besok.",
+  "Hari sepi adalah waktu terbaik untuk belajar produk.",
+  "Jangan menilai pembeli dari penampilannya.",
+  "Keberatan soal harga sering berarti nilainya belum terlihat.",
+  "Follow up yang sopan bisa membuka pintu yang tertunda.",
+  "Bantu dulu, penjualan menyusul.",
+  "Setiap \"lihat-lihat dulu\" adalah kesempatan berkenalan.",
+  "Semangatmu terasa sebelum kata-katamu terdengar.",
+  "Sederhanakan istilah teknis, biar pelanggan merasa paham.",
+  "Tawarkan yang cocok, bukan yang paling mahal.",
+  "Kemarin sudah lewat, pelanggan berikutnya adalah awal baru.",
+  "Sabar bukan menunggu, tapi tetap ramah saat ditanya berulang.",
+  "Tunjukkan, jangan cuma ceritakan.",
+  "Closing dimulai sejak sapaan pertama.",
+  "Setelah menawarkan, beri pelanggan waktu berpikir.",
+  "Ingat nama pelanggan, mereka akan mengingatmu.",
+  "Disiplin kecil tiap hari mengalahkan semangat sesaat.",
+  "Gagal closing hari ini, catat alasannya untuk besok.",
+  "Pelayanan setelah bayar sama pentingnya dengan sebelum bayar.",
+  "Percaya diri lahir dari persiapan.",
+  "Rezeki dijemput dengan usaha, dijaga dengan kejujuran.",
+  "Tutup hari dengan evaluasi, buka besok dengan harapan."
+];
+  function tampil(){
+    var d = new Date();
+    var hari = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    document.getElementById("kataHariIni").textContent = daftar[hari % daftar.length];
+  }
+  tampil();
+  document.addEventListener("visibilitychange", tampil);
 })();
 </script>
 </body>
