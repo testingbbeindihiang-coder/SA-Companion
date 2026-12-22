@@ -10,7 +10,7 @@
       if (getComputedStyle(el).position !== "fixed") continue;
       var r = el.getBoundingClientRect();
       if (/Beranda/.test(el.textContent) && /Alat|Advisor|Materi/.test(el.textContent) &&
-          r.height > 0 && r.height < 140 && r.bottom > innerHeight - 40) return el;
+              r.height > 0 && r.height < 180 && r.bottom > innerHeight - 120) return el;
     }
     return null;
   }
