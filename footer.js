@@ -62,3 +62,26 @@
   if (document.readyState === "complete") mulai();
   else addEventListener("load", mulai);
 })();
+
+// "Semangat hari ini": hanya kutipan, tanpa kartu
+addEventListener("load", function () {
+  var q = document.getElementById("kataHariIni");
+  if (!q) return;
+  var panjang = q.textContent.length + 60;
+  var el = q, jalur = [];
+  while (el && el !== document.body && el.textContent.trim().length <= panjang) {
+    jalur.push(el);
+    el = el.parentElement;
+  }
+  jalur.forEach(function (x, i) {
+    ["background", "border", "box-shadow"].forEach(function (p) {
+      x.style.setProperty(p, "none", "important");
+    });
+    // sembunyikan judul/ikon di dalam kartu
+    if (i > 0) Array.prototype.forEach.call(x.children, function (c) {
+      if (c !== jalur[i - 1]) c.style.display = "none";
+    });
+  });
+  q.style.textAlign = "center";
+  q.style.fontStyle = "italic";
+});
