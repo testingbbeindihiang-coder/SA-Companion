@@ -1,0 +1,64 @@
+// SA Companion: footer tipis yang menyatu dengan menu bawah
+(function () {
+  var TEKS = "SA Companion · v1.5 · Update 22 Des 2026";
+
+  // Cari menu bawah: elemen "fixed" yang berisi tulisan Beranda
+  function cariMenu() {
+    var semua = document.querySelectorAll("body *");
+    for (var i = semua.length - 1; i >= 0; i--) {
+      var el = semua[i];
+      if (getComputedStyle(el).position !== "fixed") continue;
+      var r = el.getBoundingClientRect();
+      if (/Beranda/.test(el.textContent) && /Alat|Advisor|Materi/.test(el.textContent) &&
+          r.height > 0 && r.height < 140 && r.bottom > innerHeight - 40) return el;
+    }
+    return null;
+  }
+
+  function pasang() {
+    if (document.getElementById("sa-footer")) return true;
+    var menu = cariMenu();
+    if (!menu) return false;
+
+    var css = document.createElement("style");
+    css.textContent =
+      "#sa-footer{position:fixed;left:0;right:0;bottom:0;background:#0095da;color:#fff;" +
+      "text-align:center;font-size:12px;line-height:22px;padding-top:2px;box-sizing:border-box}" +
+      "#sa-footer svg{position:absolute;left:0;bottom:100%;width:100%;height:18px;display:block;margin-bottom:-1px}" +
+      ".sa-menu{left:12px!important;right:12px!important;width:auto!important;margin:0 auto!important;" +
+      "max-width:560px;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;" +
+      "border-radius:22px!important;border:0!important;overflow:hidden}";
+    document.head.appendChild(css);
+    menu.classList.add("sa-menu");
+
+    var f = document.createElement("div");
+    f.id = "sa-footer";
+    f.innerHTML =
+      '<svg viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M0 12C70 0 160 0 240 8S350 18 400 4V18H0Z" fill="#0095da"/>' +
+      '<path d="M0 12C70 0 160 0 240 8S350 18 400 4" fill="none" stroke="#ffd200" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
+      "</svg>" + TEKS;
+    var z = parseInt(getComputedStyle(menu).zIndex, 10) || 100;
+    menu.style.zIndex = z;
+    f.style.zIndex = z - 1;
+    document.body.appendChild(f);
+
+    function ukur() {
+      var tinggi = innerHeight - menu.getBoundingClientRect().top + 26;
+      f.style.height = tinggi + "px";
+      document.body.style.paddingBottom = tinggi + 24 + "px";
+    }
+    ukur();
+    addEventListener("resize", ukur);
+    return true;
+  }
+
+  function mulai() {
+    var coba = 0;
+    var t = setInterval(function () {
+      if (pasang() || ++coba > 40) clearInterval(t);
+    }, 250);
+  }
+  if (document.readyState === "complete") mulai();
+  else addEventListener("load", mulai);
+})();
