@@ -138,21 +138,29 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const $ = id => document.getElementById(id);
 
+const PK_CLASSES = [0.5, 0.75, 1, 1.5, 2];
+const PK_LABEL = {0.5:"½ PK", 0.75:"¾ PK", 1:"1 PK", 1.5:"1½ PK", 2:"2 PK"};
+const PK_TEXT = "(1\\s*1\\/2|1\\s*½|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|½|¾)\\s*PK\\b";
+
+function toPK(text) {
+  const t = text.replace(/\s+/g, "");
+  const special = {"½":0.5, "1/2":0.5, "¾":0.75, "3/4":0.75, "1½":1.5, "11/2":1.5};
+  return t in special ? special[t] : Number(t.replace(",", "."));
+}
+
+// Kapasitas diambil dari baris "Kapasitas nominal", lalu judul.
+// Teks materi lain tidak dipakai karena bisa menyebut PK varian lain.
 function getPK(title, content) {
-  const sources = [title || "", content || ""];
-  const patterns = [
-    {regex:/(?:½|1\/2|0[.,]5)\s*pk/i,value:0.5},
-    {regex:/(?:¾|3\/4|0[.,]75)\s*pk/i,value:0.75},
-    {regex:/1[.,]5\s*pk/i,value:1.5},
-    {regex:/2\s*pk/i,value:2},
-    {regex:/1\s*pk/i,value:1}
-  ];
-  for (const source of sources) {
-    for (const item of patterns) {
-      if (item.regex.test(source)) return item.value;
-    }
-  }
-  return null;
+  const match =
+    new RegExp("Kapasitas nominal[^:\\n]*:\\s*" + PK_TEXT, "i").exec(content || "") ||
+    new RegExp("(?<![\\d\\/.,])" + PK_TEXT, "i").exec(title || "");
+  return match ? toPK(match[1]) : null;
+}
+
+// Satu kelas saja: kelas terkecil yang mencukupi estimasi kebutuhan.
+function getRecommendedPK(target) {
+  const found = PK_CLASSES.find(pk => pk >= target - 0.001);
+  return found === undefined ? null : found;
 }
 
 function estimatePK(area, people, sun) {
@@ -196,23 +204,32 @@ function renderProducts(products, target) {
   const results = $("results");
   results.innerHTML = "";
 
-  if (!valid.length) {
-    results.textContent = "Data AC ditemukan, tetapi kapasitas PK belum dapat dibaca dari materi produk.";
+  const format = value => value.toFixed(2).replace(".", ",");
+  const recommended = getRecommendedPK(target);
+
+  const intro = document.createElement("p");
+  intro.innerHTML = "<b>Estimasi kebutuhan:</b> " + format(target) + " PK<br><b>Rekomendasi kapasitas:</b> " +
+    (recommended === null ? "di atas 2 PK" : PK_LABEL[recommended]);
+  results.appendChild(intro);
+
+  const matches = valid.filter(product => product.pk === recommended);
+
+  if (!matches.length) {
+    const empty = document.createElement("div");
+    empty.className = "notice";
+    empty.textContent = recommended === null
+      ? "Kebutuhan melebihi 2 PK. Produk untuk kapasitas ini belum tersedia di database."
+      : "Produk AC " + PK_LABEL[recommended] + " belum tersedia di database.";
+    results.appendChild(empty);
     return;
   }
 
-  valid.sort((a,b) => Math.abs(a.pk-target) - Math.abs(b.pk-target));
-
-  const intro = document.createElement("p");
-  intro.innerHTML = "<b>Estimasi kebutuhan ruangan:</b> sekitar " + target.toFixed(2) + " PK.";
-  results.appendChild(intro);
-
-  valid.slice(0,5).forEach(product => {
+  matches.slice(0,5).forEach(product => {
     const box = document.createElement("div");
     box.className = "result";
     const tag = document.createElement("span");
     tag.className = "tag";
-    tag.textContent = product.pk + " PK";
+    tag.textContent = PK_LABEL[product.pk];
     const title = document.createElement("h3");
     title.textContent = product.title || "Produk AC";
     const description = document.createElement("p");
