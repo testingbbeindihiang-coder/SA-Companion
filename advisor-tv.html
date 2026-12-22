@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B5BD3">
+<script>try{var t=localStorage.getItem("sa_tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<title>Product Advisor TV | SA Companion</title>
+<style>
+
+:root{--bg:#f4f7fb;--card:#fff;--text:#0b1220;--sub:#5a6781;--line:#e1e9f3;--accent:#0777b8;--accent2:#00a6e6;--field:rgba(255,255,255,.94);--fieldline:rgba(255,255,255,.7);--tint:rgba(7,119,184,.10);--hero:linear-gradient(160deg,#0095DA 0%,#2aa8e6 55%,#7cc8f0 100%);--shadow:0 1px 2px rgba(15,35,70,.05),0 12px 28px -14px rgba(15,35,70,.22);--t1:#0f766e;--t2:#6d28d9;--t3:#c2410c;--t4:#b45309;--ease:cubic-bezier(.22,1,.36,1)}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]){--bg:#080d1a;--card:#0f1730;--text:#eef2ff;--sub:#8e9bbd;--line:rgba(255,255,255,.08);--accent:#4db8f0;--accent2:#7dd3fc;--field:rgba(255,255,255,.07);--fieldline:rgba(255,255,255,.14);--tint:rgba(77,184,240,.16);--hero:linear-gradient(160deg,#0a5f9e 0%,#0e3b6b 55%,#0b1a33 100%);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);--t1:#5eead4;--t2:#c4b5fd;--t3:#fdba74;--t4:#fcd34d}
+}
+:root[data-theme="dark"]{--bg:#080d1a;--card:#0f1730;--text:#eef2ff;--sub:#8e9bbd;--line:rgba(255,255,255,.08);--accent:#4db8f0;--accent2:#7dd3fc;--field:rgba(255,255,255,.07);--fieldline:rgba(255,255,255,.14);--tint:rgba(77,184,240,.16);--hero:linear-gradient(160deg,#0a5f9e 0%,#0e3b6b 55%,#0b1a33 100%);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);--t1:#5eead4;--t2:#c4b5fd;--t3:#fdba74;--t4:#fcd34d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 30px 30px}
+.brand{display:flex;align-items:center;gap:12px;padding-right:48px}
+.logo{width:56px;height:56px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 20px rgba(0,30,80,.3)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:1.22rem;line-height:1.2;color:#fff}
+.brand p{margin:2px 0 0;font-size:.8rem;color:rgba(255,255,255,.9)}
+.back{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:720px;margin:auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.card{background:radial-gradient(120% 90% at 0% 0%,var(--tint),transparent 62%),var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+h2{font-size:1.05rem;margin:0 0 4px}
+label{display:block;font-weight:600;font-size:.85rem;margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+summary{padding:14px 16px;margin-bottom:12px;border:1px dashed var(--line);border-radius:18px;background:var(--card);font-weight:600;font-size:.9rem;cursor:pointer}
+#recommend{width:100%;border:0;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:15px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -8px var(--accent)}
+#recommend:disabled{opacity:.5}
+small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
+#status{font-size:.85rem;margin:12px 0;color:var(--sub);overflow-wrap:anywhere}
+.result{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.result h3{margin:8px 0 0;font-size:1rem}
+.tag{display:inline-block;background:var(--tint);color:var(--accent);padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:800}
+.notice{border:1px solid var(--line);background:var(--tint);padding:12px;border-radius:16px;margin-top:14px;font-size:.82rem}
+.brand{margin-bottom:18px}
+.by{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 10px 3px 8px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);font-size:.7rem;font-weight:600}
+.by svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.bar{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:16px;background:var(--field);border:1px solid var(--fieldline);color:var(--sub);box-shadow:0 10px 30px -12px rgba(0,20,60,.45)}
+.bar svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style>
+/* warna header sama dengan beranda */
+/* Tema Blibli v2: header biru, petir transparan, gelombang + garis kuning */
+:root{--hero:linear-gradient(160deg,#0B5BD3 0%,#0A3FA8 100%)}
+.hero::before{display:none}
+.hero{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='230 -10 150 230'%3E%3Cpath d='M300 -10L238 118H290L262 214L372 70H318L350 -10Z' fill='%23FFFFFF' fill-opacity='.09'/%3E%3C/svg%3E")
+    no-repeat right -4px top -6px / auto 110%,
+    var(--hero);
+}
+.hero::after{
+  content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:130px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath d='M0 50C70 15 140 85 220 50S350 15 400 40V130H0Z' fill='%233FC1F5' fill-opacity='.3'/%3E%3Cpath d='M0 78C80 42 150 112 230 78S350 50 400 70V130H0Z' fill='%231A6FE8' fill-opacity='.55'/%3E%3Cpath d='M0 78C80 42 150 112 230 78S350 50 400 70' fill='none' stroke='%23FFD93B' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 104C90 80 170 130 260 104S350 92 400 98V130H0Z' fill='%23073B8F' fill-opacity='.7'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<a class="back" href="index.html" aria-label="Kembali ke beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="brand">
+<div class="logo"><img src="IMG_7290.jpeg" alt="Blibli Elektronik"></div>
+<div><h1>Product Advisor TV</h1><p>Rekomendasi TV sesuai kebutuhan</p>
+<span class="by"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Dibuat oleh: Reza Gustina</span></div>
+</div>
+<div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12l2 2 4-4"/></svg>Isi kebutuhan pelanggan di bawah</div>
+</header>
+<main>
+
+<section class="card">
+<h2>1. Kebutuhan utama</h2>
+<label for="distance">Jarak nonton</label>
+<select id="distance">
+<option value="near">Kurang dari 1,5 m</option>
+<option value="mid">Sekitar 1,5 m</option>
+<option value="far" selected>Sekitar 2 m</option>
+<option value="xfar">2,5 m atau lebih</option>
+</select>
+<label for="use">Paling sering dipakai untuk</label>
+<select id="use">
+<option value="tv">Siaran TV harian</option>
+<option value="stream">YouTube, Netflix, atau film</option>
+<option value="sport">Nonton bola atau olahraga</option>
+<option value="game">Main game</option>
+</select>
+</section>
+
+<details class="extra">
+<summary>Mode lengkap (opsional)</summary>
+<section class="card">
+<h2>2. Informasi tambahan</h2>
+<label for="budget">Anggaran pelanggan</label>
+<input id="budget" type="text" placeholder="Contoh: 4 juta">
+<label for="room">Kondisi ruangan</label>
+<select id="room">
+<option value="normal">Biasa atau redup</option>
+<option value="bright">Terang, banyak cahaya</option>
+</select>
+<label for="os">Fitur yang diinginkan</label>
+<select id="os">
+<option value="">Bebas</option>
+<option value="google">Google TV atau Android TV</option>
+<option value="smart">Smart TV apa saja</option>
+</select>
+<small>Anggaran dan kondisi ruangan hanya jadi catatan. Materi belum memuat harga.</small>
+</section>
+</details>
+<button id="recommend">Cari Rekomendasi TV</button>
+<div id="status" aria-live="polite"></div>
+<div id="results"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://lwnzokazsmrywoxhsvti.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3bnpva2F6c21yeXdveGhzdnRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjM3OTYsImV4cCI6MjExMjU5OTc5Nn0.9VYygszoWPnxz3sxJVBh1tkc1NL6lsvm5jYxHlHWWC4";
+
+const $ = id => document.getElementById(id);
+
+// Patokan praktis ukuran layar (inci) menurut jarak nonton.
+const SIZE = {near:[24,43], mid:[43,50], far:[50,58], xfar:[65,120]};
+
+// Ambil isi baris "Label: nilai" pertama dari materi.
+function line(content, label) {
+  const m = new RegExp("^[^A-Za-z0-9\\n]*(?:" + label + ")[^:\\n]*:(.*)$", "im").exec(content || "");
+  return m ? m[1].replace(/\*/g, "").trim() : "";
+}
+
+function parseTV(p) {
+  const size = /(\d{2,3})/.exec(line(p.content, "ukuran layar")) ||
+    /(\d{2,3})\s*(?:inci|inch|")/i.exec(p.title || "");
+  const res = line(p.content, "resolusi");
+  const os = line(p.content, "sistem operasi");
+  const hz = /(\d{2,3})\s*Hz/i.exec(line(p.content, "refresh rate"));
+  let resLabel = "";
+  if (/8K|7680/i.test(res)) resLabel = "8K";
+  else if (/4K|UHD|Ultra HD|3840/i.test(res)) resLabel = "4K";
+  else if (/Full\s*HD|FHD|1920/i.test(res)) resLabel = "Full HD";
+  else if (/HD|1366|720/i.test(res)) resLabel = "HD";
+  return {title:p.title.replace(/\s*Spesifikasi.*$/i, ""), size:size ? Number(size[1]) : null,
+    res:resLabel, os:os, hz:hz ? Number(hz[1]) : null};
+}
+
+function score(tv, use, distance) {
+  let n = 0;
+  if (tv.res === "4K" || tv.res === "8K") n += (use === "tv" && distance === "near") ? 1 : 3;
+  else if (tv.res === "Full HD") n += 1;
+  if ((use === "game" || use === "sport") && tv.hz >= 100) n += 4;
+  return n;
+}
+
+function matchOS(tv, want) {
+  if (want === "google") return /google|android/i.test(tv.os) && !/bukan|non[- ]?smart/i.test(tv.os);
+  if (want === "smart") return /google|android|tizen|webos|vidaa|whale|coolita|smart/i.test(tv.os) && !/^(tidak|belum|bukan)|non[- ]?smart/i.test(tv.os);
+  return true;
+}
+
+function recommend(products, distance, use, want) {
+  const all = products.map(parseTV);
+  const [min, max] = SIZE[distance];
+  const list = all.filter(tv => tv.size >= min && tv.size <= max && matchOS(tv, want))
+    .sort((a, b) => score(b, use, distance) - score(a, use, distance) || b.size - a.size || a.title.localeCompare(b.title));
+  return {list:list, skipped:all.filter(tv => tv.size === null).length, min:min, max:max};
+}
+
+async function loadProducts() {
+  const params = new URLSearchParams({select:"title,content", pillar:"eq.Spesifikasi",
+    category:"ilike.tv", is_active:"eq.true", order:"title.asc"});
+  const response = await fetch(SUPABASE_URL + "/rest/v1/knowledge_items?" + params, {
+    headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY}
+  });
+  if (!response.ok) throw new Error("Data TV gagal dimuat (HTTP " + response.status + "). Coba lagi.");
+  return response.json();
+}
+
+function add(parent, tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+function render(data) {
+  const results = $("results");
+  results.innerHTML = "";
+  const range = data.max >= 120 ? data.min + " inci ke atas" : data.min + "–" + data.max + " inci";
+  add(results, "p", "", "Ukuran yang disarankan: " + range + ". Ditemukan " + data.list.length + " TV.");
+  if ($("budget").value.trim()) add(results, "div", "notice", "Anggaran pelanggan: " + $("budget").value.trim() + ". Cek harga terbaru sebelum menawarkan.");
+  if ($("room").value === "bright") add(results, "div", "notice", "Ruangan terang: bandingkan kecerahan layar dan posisi jendela.");
+  if (data.skipped) add(results, "div", "notice", data.skipped + " materi TV tidak ikut disaring karena ukuran layarnya tidak tertulis.");
+  if (!data.list.length) {
+    add(results, "div", "notice", "Belum ada TV yang cocok. Coba ubah jarak atau pilih fitur Bebas.");
+    return;
+  }
+  const box = add(results, "div", "", "");
+  let shown = 0;
+  const more = document.createElement("button");
+  function next() {
+    data.list.slice(shown, shown + 10).forEach(tv => {
+      const item = add(box, "div", "result", "");
+      add(item, "span", "tag", tv.size + " inci");
+      add(item, "h3", "", tv.title);
+      add(item, "p", "muted", "Resolusi: " + (tv.res || "belum tertulis") +
+        ". Refresh rate: " + (tv.hz ? tv.hz + " Hz" : "belum tertulis") +
+        ". Sistem: " + (tv.os || "belum tertulis") + ".");
+    });
+    shown += 10;
+    more.hidden = shown >= data.list.length;
+    more.textContent = "Tampilkan " + Math.min(10, data.list.length - shown) + " lagi";
+  }
+  more.type = "button";
+  more.onclick = next;
+  results.appendChild(more);
+  next();
+  add(results, "div", "notice", "Catatan SA: ini penyaringan awal. Pastikan spesifikasi resmi, harga, dan stok sebelum menawarkan.");
+}
+
+$("recommend").addEventListener("click", async () => {
+  const button = $("recommend");
+  button.disabled = true;
+  $("status").textContent = "Mengambil data TV...";
+  $("results").innerHTML = "";
+  try {
+    const products = await loadProducts();
+    render(recommend(products, $("distance").value, $("use").value, $("os").value));
+    $("status").textContent = "";
+  } catch (error) {
+    $("status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
