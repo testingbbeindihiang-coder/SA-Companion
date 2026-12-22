@@ -85,3 +85,23 @@ addEventListener("load", function () {
   q.style.textAlign = "center";
   q.style.fontStyle = "italic";
 });
+
+// Sembunyikan footer lama (yang bertulisan "Versi 1.5")
+addEventListener("load", function () {
+  function hapus() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var el = n.parentElement;
+      if (!/Versi\s*1\.5/.test(n.nodeValue) || el.closest("script, style, #sa-footer")) continue;
+      var lama = el.closest("footer, [class*='footer'], [id*='footer'], [class*='kaki']");
+      if (!lama) {
+        lama = el;
+        while (lama.parentElement && lama.parentElement !== document.body &&
+               lama.parentElement.textContent.trim().length < 80) lama = lama.parentElement;
+      }
+      lama.style.setProperty("display", "none", "important");
+    }
+  }
+  hapus();
+  setTimeout(hapus, 1500);
+});
