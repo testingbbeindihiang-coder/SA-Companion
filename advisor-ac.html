@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Advisor AC | SA Companion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fa;color:#172b3d;font-family:Arial,sans-serif}
+main{max-width:600px;margin:auto;padding:22px 16px 40px}
+header{background:linear-gradient(135deg,#008bd0,#0065a5);color:white;padding:24px;border-radius:18px;margin-bottom:18px}
+h1{font-size:25px;margin:0 0 6px}
+header p{margin:0;font-size:14px;opacity:.9}
+.card{background:white;border:1px solid #e1e8ef;border-radius:15px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #ccd7e1;border-radius:9px;font-size:16px;background:white;color:#172b3d}
+button{width:100%;border:0;border-radius:10px;background:#008bd0;color:white;padding:14px;font-size:16px;font-weight:bold;margin-top:18px}
+button:disabled{opacity:.5}
+small,.muted{color:#66788a;font-size:13px}
+.result{border:1px solid #dce7ef;border-radius:12px;padding:14px;margin-top:12px}
+.result h3{margin:0 0 6px;font-size:16px}
+.tag{display:inline-block;background:#e7f5ff;color:#006ba8;padding:4px 9px;border-radius:20px;font-size:12px;margin-bottom:8px}
+#status{font-size:14px;margin:12px 0;color:#526579}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Product Advisor AC</h1>
+<p>Bantu SA menentukan rekomendasi AC berdasarkan kebutuhan pelanggan.</p>
+</header>
+
+<section class="card">
+<h2>1. Ukuran Ruangan</h2>
+<label>Luas ruangan (m²)</label>
+<input id="area" type="number" min="1" max="200" placeholder="Contoh: 18">
+
+<label>Paparan sinar matahari</label>
+<select id="sun">
+<option value="normal">Normal / tidak terlalu panas</option>
+<option value="high">Panas / terkena matahari langsung</option>
+</select>
+
+<label>Jumlah orang yang biasa berada di ruangan</label>
+<input id="people" type="number" min="1" max="30" value="2">
+</section>
+
+<section class="card">
+<h2>2. Pola Penggunaan</h2>
+<label>Durasi penggunaan AC per hari</label>
+<select id="hours">
+<option value="short">Kurang dari 5 jam</option>
+<option value="medium" selected>5–10 jam</option>
+<option value="long">Lebih dari 10 jam</option>
+</select>
+
+<label>Daya listrik rumah</label>
+<select id="power">
+<option value="450">450 VA</option>
+<option value="900" selected>900 VA</option>
+<option value="1300">1.300 VA</option>
+<option value="2200">2.200 VA</option>
+<option value="other">Di atas 2.200 VA</option>
+</select>
+</section>
+
+<section class="card">
+<h2>3. Prioritas Pelanggan</h2>
+<label>Prioritas utama</label>
+<select id="priority">
+<option value="efficient">Lebih mengutamakan efisiensi listrik</option>
+<option value="cooling">Lebih mengutamakan pendinginan cepat</option>
+<option value="balanced">Seimbang antara keduanya</option>
+</select>
+
+<label>Anggaran pelanggan</label>
+<select id="budget">
+<option value="under3">Di bawah Rp3 juta</option>
+<option value="3to5">Rp3–5 juta</option>
+<option value="5to8">Rp5–8 juta</option>
+<option value="above8">Di atas Rp8 juta</option>
+<option value="flexible">Fleksibel</option>
+</select>
+<small>Anggaran dicatat sebagai pertimbangan konsultasi. Database saat ini belum menyediakan harga produk.</small>
+<button id="recommend">Cari Rekomendasi AC</button>
+<div id="status"></div>
+<div id="results"></div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL="https://lwnzokazsmrywoxhsvti.supabase.co";
+const SUPABASE_KEY="sb_publishable_ZJd4Nh9kE-BGVIElA552sQ_ABbX0Lto";
+
+const $=id=>document.getElementById(id);
+
+function getPK(text){
+  if(!text)return null;
+  const s=text.toLowerCase().replace(/,/g,".");
+  const patterns=[
+    /½\s*pk|1\/2\s*pk/,
+    /¾\s*pk|3\/4\s*pk/,
+    /1\.5\s*pk|1,5\s*pk/,
+    /0\.5\s*pk|0,5\s*pk/,
+    /0\.75\s*pk|0,75\s*pk/,
+    /2\s*pk/,
+    /1\s*pk/
+  ];
+  for(const p of patterns){
+    const m=s.match(p);
+    if(m){
+      const t=m[0];
+      if(t.includes("½")||t.includes("1/2")||t.includes("0.5"))return .5;
+      if(t.includes("¾")||t.includes("3/4")||t.includes("0.75"))return .75;
+      if(t.includes("1.5"))return 1.5;
+      if(t.startsWith("2"))return 2;
+      return 1;
+    }
+  }
+  return null;
+}
+
+function estimatePK(area,people,sun){
+  // Estimasi awal, bukan perhitungan beban pendinginan profesional.
+  let btu=area*500;
+  btu+=Math.max(0,people-2)*600;
+  if(sun==="high")btu*=1.15;
+  return btu/9000;
+}
+
+async function loadProducts(){
+  const params=new URLSearchParams({
+    select:"id,title,content,keywords,image_url",
+    pillar:"eq.Spesifikasi",
+    category:"eq.Ac",
+    is_active:"eq.true",
+    order:"title.asc"
+  });
+  const response=await fetch(
+    SUPABASE_URL+"/rest/v1/knowledge_items?"+params.toString(),
+    {headers:{
+      apikey:SUPABASE_KEY,
+      Authorization:"Bearer "+SUPABASE_KEY
+    }}
+  );
+  if(!response.ok)throw new Error("Database tidak dapat diakses ("+response.status+").");
+  return await response.json();
+}
+
+function renderProducts(products,target){
+  const valid=products.map(p=>{
+    const pk=getPK((p.title||"")+" "+(p.content||""));
+    return {...p,pk};
+  }).filter(p=>p.pk!==null);
+
+  if(!valid.length){
+    $("results").textContent="Belum ditemukan data AC dengan kapasitas PK yang dapat dibaca.";
+    return;
+  }
+
+  valid.sort((a,b)=>Math.abs(a.pk-target)-Math.abs(b.pk-target));
+  const nearest=valid.slice(0,5);
+
+  $("results").innerHTML="";
+  const intro=document.createElement("p");
+  intro.innerHTML="<b>Estimasi kebutuhan:</b> sekitar "+target.toFixed(2)+" PK.";
+  $("results").append(intro);
+
+  nearest.forEach(p=>{
+    const box=document.createElement("div");
+    box.className="result";
+    const title=document.createElement("h3");
+    title.textContent=p.title;
+    const tag=document.createElement("span");
+    tag.className="tag";
+    tag.textContent=p.pk+" PK";
+    const desc=document.createElement("p");
+    desc.className="muted";
+    desc.textContent="Data produk diambil dari materi SA Companion.";
+    box.append(tag,title,desc);
+    $("results").append(box);
+  });
+
+  const note=document.createElement("p");
+  note.className="muted";
+  note.textContent="Rekomendasi ini merupakan penyaringan kapasitas awal. Pastikan kembali spesifikasi, daya input, kondisi ruangan, dan harga sebelum menawarkan produk.";
+  $("results").append(note);
+}
+
+$("recommend").addEventListener("click",async()=>{
+  const area=Number($("area").value);
+  const people=Number($("people").value);
+  if(!area||area<=0||!people||people<=0){
+    $("status").textContent="Isi luas ruangan dan jumlah orang terlebih dahulu.";
+    return;
+  }
+
+  $("recommend").disabled=true;
+  $("status").textContent="Mengambil data produk AC...";
+  $("results").innerHTML="";
+
+  try{
+    const products=await loadProducts();
+    const target=estimatePK(area,people,$("sun").value);
+    renderProducts(products,target);
+    $("status").textContent="Data berhasil dimuat. Periksa kembali kecocokan produk dengan kebutuhan pelanggan.";
+  }catch(error){
+    $("status").textContent=error.message;
+  }finally{
+    $("recommend").disabled=false;
+  }
+});
+</script>
+</body>
+</html>
