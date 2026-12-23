@@ -249,6 +249,18 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 </style>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <link rel="stylesheet" href="tema.css">
+<style>
+/* HALAMAN PENUH untuk kartu dan menu (dulu popup) */
+#pilihModal,#advisorModal,#navSheet{z-index:55;padding:0;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch}
+#pilihModal .mcard,#advisorModal .mcard,#navSheet .mcard{display:flex;flex-direction:column;width:100%;max-width:560px;max-height:none!important;height:100%;overflow-y:auto;box-sizing:border-box;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));animation:halMasuk .28s var(--ease)}
+#pilihModal .mrow,#advisorModal .mrow,#navSheet .mrow{order:-1;margin:0 0 18px}
+#pilihModal .mrow button,#advisorModal .mrow button,#navSheet .mrow button{flex:none;padding:9px 16px 9px 12px;border-radius:999px}
+#pilihModal h3,#advisorModal h3,#navSheet h3{font-size:1.6rem;margin:0 0 6px}
+#pilihModal .pilih,#advisorModal .pilih,#navSheet .pilih{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#navSheet .pilih button{margin:0}
+@keyframes halMasuk{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#pilihModal .mcard,#advisorModal .mcard,#navSheet .mcard{animation:none}}
+</style>
 </head>
 <body class="home">
 
@@ -462,7 +474,7 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
       <button type="button" disabled>Kulkas<small>Segera hadir</small></button>
     </div>
     <div class="mrow">
-      <button type="button" id="advisorBatal">Batal</button>
+      <button type="button" id="advisorBatal">&#8249; Kembali</button>
     </div>
   </div>
 </div>
@@ -482,7 +494,7 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
       </button>
     </div>
     <div class="mrow">
-      <button type="button" id="pilihBatal">Batal</button>
+      <button type="button" id="pilihBatal">&#8249; Kembali</button>
     </div>
   </div>
 </div>
@@ -1397,7 +1409,7 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 <button type="button" data-n="alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Alat</button>
 </div>
 </nav>
-<div class="mback" id="navSheet" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="navTitle"><h3 id="navTitle"></h3><div class="pilih"></div><div class="mrow"><button type="button" id="navTutup">Tutup</button></div></div></div>
+<div class="mback" id="navSheet" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="navTitle"><h3 id="navTitle"></h3><div class="pilih"></div><div class="mrow"><button type="button" id="navTutup">&#8249; Kembali</button></div></div></div>
 
 <script>
 /* NAVIGASI BAWAH - MAGIC PILL */
