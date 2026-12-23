@@ -1580,7 +1580,7 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
       tandai("alat");
       buka("Alat",[
         ["Bandingkan produk (segera hadir)"],
-        ["Perkiraan cicilan (segera hadir)"],
+        ["Perkiraan cicilan", function(){ window.bukaCicilan(); }],
         ["Jawaban keberatan (segera hadir)"]
       ]);
       return;
@@ -1738,5 +1738,59 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 #advisorModal .pilih .ic{width:40px;height:40px;padding:9px;border-radius:13px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
 #advisorModal .pilih b{display:block;font-size:1.05rem}
 </style>
+
+<!-- Kalkulator perkiraan cicilan -->
+<style>
+#cic{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:var(--bg);color:var(--text);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))}
+#cic[hidden]{display:none}
+#cic .w{max-width:480px;margin:auto}
+#cic h2{margin:14px 0}
+#cic label{display:block;margin:12px 0 4px;font-size:14px;color:var(--sub)}
+#cic input,#cic select{box-sizing:border-box;width:100%;padding:12px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+#cic .k{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700}
+#cic .h{margin-top:18px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+#cic .h b{display:block;font-size:30px;color:var(--accent);margin:4px 0 8px}
+#cic .h div{font-size:14px;margin-top:4px}
+#cic p{font-size:12px;color:var(--sub)}
+</style>
+<div id="cic" hidden><div class="w">
+<button type="button" class="k" id="cicTutup">‹ Kembali</button>
+<h2>Perkiraan cicilan</h2>
+<label for="cicF">Financing</label><select id="cicF"><option value="1.99">Akulaku</option><option value="2.9">Indodana</option><option value="2.6">Kredivo</option><option value="">HCI (Home Credit)</option></select>
+<label for="cicH">Harga barang (Rp)</label><input id="cicH" inputmode="numeric" placeholder="3.000.000">
+<label for="cicD">DP (Rp), kosongkan kalau tanpa DP</label><input id="cicD" inputmode="numeric" placeholder="0">
+<label for="cicT">Tenor</label><select id="cicT"><option value="3">3 bulan</option><option value="6" selected>6 bulan</option><option value="9">9 bulan</option><option value="12">12 bulan</option><option value="24">24 bulan</option></select>
+<label for="cicB">Bunga per bulan (%), bisa diubah</label><input id="cicB" inputmode="decimal" value="1.99">
+<label for="cicA">Biaya admin (Rp), kalau ada</label><input id="cicA" inputmode="numeric" placeholder="0">
+<div class="h" id="cicR" aria-live="polite"></div>
+<p>Hanya perkiraan dengan hitungan bunga flat. Angka resmi, DP minimal, admin, dan tenor yang tersedia mengikuti persetujuan pihak financing.</p>
+</div></div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var box=$("cic");
+  function angka(id){return Number($(id).value.replace(/\D/g,""))||0;}
+  function rp(n){return "Rp"+Math.ceil(n).toLocaleString("id-ID");}
+  function hitung(){
+    var h=angka("cicH"),d=angka("cicD"),a=angka("cicA"),t=Number($("cicT").value);
+    var teks=$("cicB").value.trim().replace(",","."),b=Number(teks),r=$("cicR");
+    if(!h){r.textContent="Isi harga barang dulu.";return;}
+    if(d>=h){r.textContent="DP harus lebih kecil dari harga barang.";return;}
+    if(teks===""||!(b>=0)){r.textContent="Isi bunga per bulan sesuai info petugas financing.";return;}
+    var pokok=h-d,c=Math.ceil(pokok/t+pokok*b/100);
+    r.innerHTML="Cicilan per bulan<b>"+rp(c)+"</b><div>Pokok dibiayai: "+rp(pokok)+"</div><div>DP: "+rp(d)+"</div><div>Admin: "+rp(a)+"</div><div>Total bayar: "+rp(d+c*t+a)+"</div>";
+  }
+  ["cicH","cicD","cicA"].forEach(function(id){
+    $(id).addEventListener("input",function(){
+      var n=angka(id);this.value=n?n.toLocaleString("id-ID"):"";hitung();
+    });
+  });
+  $("cicB").addEventListener("input",hitung);
+  $("cicT").addEventListener("change",hitung);
+  $("cicF").addEventListener("change",function(){$("cicB").value=this.value;hitung();});
+  $("cicTutup").onclick=function(){box.hidden=true;document.body.style.overflow="";};
+  window.bukaCicilan=function(){box.hidden=false;document.body.style.overflow="hidden";hitung();};
+})();
+</script>
 </body>
 </html>
