@@ -1490,6 +1490,31 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
     sheet.hidden = true;
   }
 
+  /* Ikon + warna kartu bento, dipilih dari namanya */
+  var KARTU = [
+    [/spesifikasi/i, "t-biru", '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'],
+    [/teknologi|terminologi/i, "t2", '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'],
+    [/psikologi|tips/i, "t4", '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>'],
+    [/^vas/i, "t1", '<path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/>'],
+    [/care/i, "t3", '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'],
+    [/banding/i, "t-biru", '<path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 21h8"/>'],
+    [/cicilan/i, "t1", '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'],
+    [/keberatan/i, "t2", '<path d="M21 12a8 8 0 0 1-11.9 7L4 20l1.1-4.8A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/>']
+  ];
+  function isiKartu(b, teks){
+    var nama = teks.replace(/\s*\(segera hadir\)/i, "");
+    var k = KARTU.filter(function(x){ return x[0].test(nama); })[0] ||
+            [null, "t-biru", '<path d="M5 4h14v16H5zM9 8h6M9 12h6"/>'];
+    b.className = k[1];
+    b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + k[2] + '</svg><span><b></b></span>';
+    b.querySelector("b").textContent = nama;
+    if (nama !== teks){
+      var s = document.createElement("small");
+      s.textContent = "Segera hadir";
+      b.querySelector("span").appendChild(s);
+    }
+  }
+
   function buka(judul, items){
     title.textContent = judul;
     list.replaceChildren();
@@ -1497,7 +1522,7 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
     items.forEach(function(it){
       var b = document.createElement("button");
       b.type = "button";
-      b.textContent = it[0];
+      isiKartu(b, it[0]);
 
       if (it[1]){
         b.onclick = function(){
@@ -1681,5 +1706,28 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   document.getElementById("q").addEventListener("focus", tutupPanel);
 })();
 </script>
+<style>
+/* Daftar Materi & Alat: kartu bento seperti beranda */
+#navSheet .pilih{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#navSheet .pilih button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;min-height:112px;margin:0;padding:14px;border-radius:22px;background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--c) 26%,transparent),transparent 65%),var(--card);box-shadow:var(--shadow);line-height:1.3;transition:scale .25s var(--ease)}
+#navSheet .pilih button:first-child{grid-column:1/-1}
+#navSheet .pilih button:active{scale:.97}
+#navSheet .pilih .ic{width:40px;height:40px;padding:9px;border-radius:13px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+#navSheet .pilih b{display:block;font-size:.95rem}
+#navSheet .pilih small{display:block;margin-top:2px;font-size:.72rem;font-weight:500;color:var(--sub)}
+#navSheet .pilih .t-biru{--c:var(--accent)}
+#navSheet .mcard{padding-bottom:16px}
+#navSheet .mrow{margin-bottom:10px}
+/* dipadatkan supaya semua kartu terlihat tanpa digulir */
+#navSheet .pilih{gap:8px;margin-top:4px}
+#navSheet .pilih button{min-height:84px;gap:6px;padding:10px 12px;border-radius:18px}
+#navSheet .pilih .ic{width:32px;height:32px;padding:7px;border-radius:11px}
+#navSheet .pilih b{font-size:.85rem}
+#navSheet .pilih button:first-child{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-height:56px}
+#navSheet .mcard{padding-top:8px;padding-bottom:8px}
+#navSheet .mrow{margin-bottom:6px}
+#navSheet .mrow button{padding-top:6px;padding-bottom:6px}
+#navSheet h3{font-size:1.25rem;margin-bottom:2px}
+</style>
 </body>
 </html>
