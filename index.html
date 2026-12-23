@@ -1650,5 +1650,36 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 ;
 </script>
 <script src="footer.js"></script>
+<style>
+/* Panel kartu & menu hanya mengisi ruang tengah: header dan menu bawah tetap */
+#pilihModal,#advisorModal,#navSheet{top:var(--hero-h,0px);bottom:var(--bnav-h,72px)}
+#pilihModal .mcard,#advisorModal .mcard,#navSheet .mcard{padding-top:14px;padding-bottom:24px}
+</style>
+<script>
+(function(){
+  var hero = document.querySelector(".hero"), bnav = document.getElementById("bnav");
+  function ukur(){
+    var s = document.documentElement.style;
+    s.setProperty("--hero-h", hero.offsetHeight + "px");
+    var f = document.getElementById("sa-footer"); /* footer tipis dari footer.js, plus gelombangnya */
+    s.setProperty("--bnav-h", (f ? f.offsetHeight + 18 : bnav.offsetHeight) + "px");
+  }
+  ukur();
+  window.addEventListener("resize", ukur);
+  window.addEventListener("load", function(){ setTimeout(ukur, 1500); });
+  document.addEventListener("click", ukur, true);
+  if (window.ResizeObserver){ var r = new ResizeObserver(ukur); r.observe(hero); r.observe(bnav); }
+  function tutupPanel(){
+    ["pilihModal","advisorModal","navSheet"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+  }
+  /* Tutup panel lama saat pindah menu, buka menu strip tiga, atau mulai mencari */
+  bnav.addEventListener("click", tutupPanel, true);
+  document.getElementById("menuHome").addEventListener("click", tutupPanel);
+  document.getElementById("q").addEventListener("focus", tutupPanel);
+})();
+</script>
 </body>
 </html>
