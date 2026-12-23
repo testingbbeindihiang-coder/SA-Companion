@@ -469,9 +469,9 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
     <h3 id="advisorTitle">Product Advisor</h3>
     <p class="msub">Pelanggan mencari produk apa?</p>
     <div class="pilih">
-      <a href="advisor-ac.html">AC<small>Mulai konsultasi</small></a>
-      <a href="advisor-tv.html">TV<small>Mulai konsultasi</small></a>
-      <button type="button" disabled>Kulkas<small>Segera hadir</small></button>
+      <a class="p3" href="advisor-ac.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="8" rx="2"/><path d="M7 9h10M7 16c0 2-1 3-2 3M12 16v4M17 16c0 2 1 3 2 3"/></svg><span><b>AC</b><small>Mulai konsultasi</small></span></a>
+      <a class="p2" href="advisor-tv.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>TV</b><small>Mulai konsultasi</small></span></a>
+      <button type="button" class="p1" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 10h12M9 6v1.5M9 13v3"/></svg><span><b>Kulkas</b><small>Segera hadir</small></span></button>
     </div>
     <div class="mrow">
       <button type="button" id="advisorBatal">&#8249; Kembali</button>
@@ -1728,6 +1728,15 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 #navSheet .mrow{margin-bottom:6px}
 #navSheet .mrow button{padding-top:6px;padding-bottom:6px}
 #navSheet h3{font-size:1.25rem;margin-bottom:2px}
+</style>
+<style>
+/* Product Advisor: kartu bento berikon */
+#advisorModal .pilih{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+#advisorModal .pilih a,#advisorModal .pilih button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;min-height:132px;margin:0;padding:14px;border-radius:20px;background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--c) 26%,transparent),transparent 65%),var(--card);box-shadow:var(--shadow);line-height:1.3;transition:scale .25s var(--ease)}
+#advisorModal .pilih button{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center;min-height:68px}
+#advisorModal .pilih a:active{scale:.97}
+#advisorModal .pilih .ic{width:40px;height:40px;padding:9px;border-radius:13px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+#advisorModal .pilih b{display:block;font-size:1.05rem}
 </style>
 </body>
 </html>
