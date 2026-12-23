@@ -1788,7 +1788,7 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   $("cicB").addEventListener("input",hitung);
   $("cicT").addEventListener("change",hitung);
   $("cicF").addEventListener("change",function(){$("cicB").value=this.value;hitung();});
-  $("cicTutup").onclick=function(){box.hidden=true;document.body.style.overflow="";};
+  $("cicTutup").onclick=function(){box.hidden=true;document.body.style.overflow="";var m=document.querySelector('button[data-n="alat"]');if(m)m.click();};
   window.bukaCicilan=function(){box.hidden=false;document.body.style.overflow="hidden";hitung();};
 })();
 </script>
