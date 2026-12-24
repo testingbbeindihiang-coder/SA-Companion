@@ -317,6 +317,14 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 #cpResult{scroll-margin-top:250px}
 /* gelombang di bawah tulisan */
 #comparePage .hero::after,#cic .hero::after{height:58px}
+/* Header Bandingkan: mengecil jadi satu baris saat di-scroll */
+#comparePage .cp-head.compact{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:22px}
+#comparePage .cp-head.compact .cp-wrap{display:flex;align-items:center;gap:12px}
+#comparePage .cp-head.compact .cp-back{flex:none;width:44px;height:44px;padding:0;font-size:0}
+#comparePage .cp-head.compact .cp-back::before{content:"‹";font-size:28px;line-height:1}
+#comparePage .cp-head.compact h2{margin:0;font-size:1.15rem}
+#comparePage .cp-head.compact .cp-sub{display:none}
+#comparePage .cp-head.compact::after{height:18px}
 </style>
 
 </head>
@@ -1877,6 +1885,27 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   <div id="cpResult" class="cp-result" aria-live="polite"><div class="cp-empty">Pilih kategori dan dua produk untuk mulai membandingkan.</div></div>
  </div>
 </section>
+<script>
+/* Header ringkas Bandingkan Produk */
+(function(){
+ var page=document.getElementById('comparePage');
+ var head=page&&page.querySelector('.cp-head');
+ if(!head) return;
+ var selisih=0;
+ page.addEventListener('scroll',function(){
+  var y=page.scrollTop, ringkas=head.classList.contains('compact');
+  if(!ringkas){
+   var penuh=head.offsetHeight;
+   head.classList.add('compact');
+   selisih=penuh-head.offsetHeight;
+   if(y>selisih){head.style.marginBottom=(selisih+4)+'px';}
+   else{head.classList.remove('compact');}
+  }else if(y<selisih-30){
+   head.classList.remove('compact');head.style.marginBottom='';
+  }
+ },{passive:true});
+})();
+</script>
 <script>
 /* LOGIKA BANDINGKAN PRODUK - sumber data: Supabase knowledge_items */
 (function(){
