@@ -1921,14 +1921,26 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
  }
  category.addEventListener('change',fillProducts);
  $('cpReset').addEventListener('click',function(){category.value='';a.replaceChildren();b.replaceChildren();option(a,'','Pilih produk');option(b,'','Pilih produk');resetPickers();showMessage('Pilih kategori dan dua produk untuk mulai membandingkan.');});
+ /* Samakan nama label supaya data yang sama tidak terbaca kosong */
+ var SAMA={'brand':'merek','merk':'merek','tipe':'model','type':'model','jenis produk':'jenis','daya pemanas / daya masukan':'daya pemanas','daya maksimum':'daya maksimal','garansi resmi':'garansi','dimensi produk':'dimensi','ukuran produk':'dimensi','berat produk':'berat'};
  function parseContent(content){
-  var lines=String(content||'').replace(/^\s*SPESIFIKASI\s*/i,'').split(/\r?\n/), out={}, current='Informasi';
-  lines.forEach(function(line){
-   var t=line.trim();if(!t)return;
-   var m=t.match(/^([^:：]{2,55})\s*[:：]\s*(.*)$/);
-   if(m){current=m[1].trim();out[current]=m[2].trim();}
-   else if(out[current]) out[current]+='\n'+t;
-   else out[current]=t;
+  var out={}, section='Informasi', last=null;
+  function add(label,value){
+   var id=label.toLowerCase().replace(/\s+/g,' ').trim();id=SAMA[id]||id;
+   if(!out[id]){out[id]={label:id.charAt(0).toUpperCase()+id.slice(1),value:value};}
+   else if(out[id].value.indexOf(value)<0){out[id].value+=(out[id].value?'\n':'')+value;}
+   last=id;
+  }
+  String(content||'').split(/\r?\n/).forEach(function(line,n){
+   var raw=line.trim();if(!raw)return;
+   var bullet=/^[*•\-–✓✅]\s*/.test(raw), t=raw.replace(/^[*•\-–✓✅]\s*/,'').replace(/\*\*/g,'');
+   var numbered=/^\d{1,2}[.)]\s+[^:：]+$/.test(t), caps=!bullet&&!/[:：]/.test(t)&&/[A-Z]/.test(t)&&t===t.toUpperCase();
+   if(!bullet&&(numbered||caps)){if(n>0)section=t.replace(/^\d{1,2}[.)]\s+/,'').toLowerCase();last=null;return;}
+   var m=t.match(/^([^:：]{2,55})\s*[:：]\s*(.*)$/), cerita=/fitur|keunggulan|catatan|manfaat|kelengkapan/.test(section);
+   if(m&&(!cerita||/^garansi/i.test(m[1]))){add(m[1],m[2].trim());}
+   else if(cerita||bullet){add(section,'• '+t);}
+   else if(last){out[last].value+=(out[last].value?'\n':'')+t;}
+   else add(section,t);
   });
   return out;
  }
@@ -1940,10 +1952,12 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   var head=node('div','cp-row');head.append(node('div','cp-cell',x.title),node('div','cp-cell',y.title));result.append(head);
   var px=parseContent(x.content),py=parseContent(y.content),keys=[...new Set(Object.keys(px).concat(Object.keys(py)))];
   if(!keys.length){showMessage('Belum ada rincian spesifikasi yang dapat dibandingkan.');return;}
+  /* yang tercatat di kedua produk ditampilkan lebih dulu */
+  keys.sort(function(m,n){return (px[n]&&py[n]?1:0)-(px[m]&&py[m]?1:0);});
   keys.forEach(function(k){
-   result.append(node('div','cp-key',k));
+   result.append(node('div','cp-key',(px[k]||py[k]).label));
    var row=node('div','cp-row');
-   row.append(node('div','cp-cell',px[k]||'Belum tercatat'),node('div','cp-cell',py[k]||'Belum tercatat'));
+   row.append(node('div','cp-cell',(px[k]&&px[k].value)||'Belum tercatat'),node('div','cp-cell',(py[k]&&py[k].value)||'Belum tercatat'));
    result.append(row);
   });
  }
