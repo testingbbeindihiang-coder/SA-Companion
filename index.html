@@ -2050,5 +2050,37 @@ document.getElementById("bnav").addEventListener("click",function(e){
 },true);
 </script>
 
+<style>
+/* Materi, Advisor, Alat: header diam, halaman tidak bisa ditarik turun */
+html.kunci,html.kunci body{overscroll-behavior:none}
+html.kunci #navSheet .mcard,html.kunci #advisorModal .mcard,html.kunci #pilihModal .mcard{overscroll-behavior:contain}
+</style>
+<script>
+(function(){
+  var ID=["navSheet","advisorModal","pilihModal","cic","comparePage"], y0=0;
+  function terbuka(){
+    return ID.some(function(id){var el=document.getElementById(id);return el&&!el.hidden;});
+  }
+  function atur(){document.documentElement.classList.toggle("kunci",terbuka());}
+  ID.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) new MutationObserver(atur).observe(el,{attributes:true,attributeFilter:["hidden"]});
+  });
+  atur();
+  document.addEventListener("touchstart",function(e){y0=e.touches[0].clientY;},{passive:true});
+  /* Geseran hanya diteruskan kalau isi halaman memang masih bisa digulir */
+  document.addEventListener("touchmove",function(e){
+    if(e.touches.length>1||!terbuka()) return;
+    var y=e.touches[0].clientY, turun=y>y0; y0=y;
+    for(var el=e.target;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      if(el.scrollHeight>el.clientHeight+1 && /auto|scroll/.test(getComputedStyle(el).overflowY)){
+        if(turun ? el.scrollTop>0 : el.scrollTop+el.clientHeight<el.scrollHeight-1) return;
+      }
+    }
+    if(e.cancelable) e.preventDefault();
+  },{passive:false});
+})();
+</script>
+
 </body>
 </html>
