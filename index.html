@@ -307,11 +307,16 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 #comparePage .cp-note{margin:14px 2px 0;text-align:center;line-height:1.6}
 #comparePage .cp-result{margin-top:28px}
 #comparePage .cp-empty{padding:24px 20px;line-height:1.6}
-/* Palet header & footer di halaman Bandingkan */
-#comparePage{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 230' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='.4' y2='1'><stop stop-color='%2312366F'/><stop offset='1' stop-color='%230E2650'/></linearGradient></defs><path d='M0 0H400V205C330 232 240 232 160 214S50 200 0 218Z' fill='url(%23g)'/><path d='M0 218C50 200 80 196 160 214S330 232 400 205' fill='none' stroke='%23ffd200' stroke-opacity='.45' stroke-width='1.5'/></svg>") top/100% 230px no-repeat local,url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'><path d='M0 22C70 4 160 4 240 18S350 34 400 12V40H0Z' fill='%230E2650'/><path d='M0 22C70 4 160 4 240 18S350 34 400 12' fill='none' stroke='%23ffd200' stroke-opacity='.35' stroke-width='1.5'/></svg>") bottom/100% 22px no-repeat,var(--bg);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* Header Bandingkan sama dengan beranda, diam saat di-scroll */
+#comparePage{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'><path d='M0 22C70 4 160 4 240 18S350 34 400 12V40H0Z' fill='%230E2650'/><path d='M0 22C70 4 160 4 240 18S350 34 400 12' fill='none' stroke='%23ffd200' stroke-opacity='.35' stroke-width='1.5'/></svg>") bottom/100% 22px no-repeat,var(--bg);padding-top:0;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#comparePage .cp-head{margin:0 -20px 4px;padding-left:20px;padding-right:20px;padding-bottom:56px}
+#comparePage .cp-head h2{margin:16px 0 6px}
 #comparePage .cp-back{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
 #comparePage h2,#comparePage .cp-sub{color:#fff}
-#comparePage .cp-sub{margin-bottom:58px}
+#comparePage .cp-sub{margin-bottom:0}
+#cpResult{scroll-margin-top:250px}
+/* gelombang di bawah tulisan */
+#comparePage .hero::after,#cic .hero::after{height:58px}
 </style>
 
 </head>
@@ -1805,13 +1810,17 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 #cic .h b{display:block;font-size:30px;color:var(--accent);margin:4px 0 8px}
 #cic .h div{font-size:14px;margin-top:4px}
 #cic p{font-size:12px;color:var(--sub)}
-#cic{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 230' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='.4' y2='1'><stop stop-color='%2312366F'/><stop offset='1' stop-color='%230E2650'/></linearGradient></defs><path d='M0 0H400V205C330 232 240 232 160 214S50 200 0 218Z' fill='url(%23g)'/><path d='M0 218C50 200 80 196 160 214S330 232 400 205' fill='none' stroke='%23ffd200' stroke-opacity='.45' stroke-width='1.5'/></svg>") top/100% 230px no-repeat local,url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'><path d='M0 22C70 4 160 4 240 18S350 34 400 12V40H0Z' fill='%230E2650'/><path d='M0 22C70 4 160 4 240 18S350 34 400 12' fill='none' stroke='%23ffd200' stroke-opacity='.35' stroke-width='1.5'/></svg>") bottom/100% 22px no-repeat,var(--bg);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#cic{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'><path d='M0 22C70 4 160 4 240 18S350 34 400 12V40H0Z' fill='%230E2650'/><path d='M0 22C70 4 160 4 240 18S350 34 400 12' fill='none' stroke='%23ffd200' stroke-opacity='.35' stroke-width='1.5'/></svg>") bottom/100% 22px no-repeat,var(--bg);padding-top:0}
+#cic .hero{margin:0 -16px 8px;padding-bottom:58px}
 #cic .k{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
-#cic h2{color:#fff;margin:28px 0 120px}
+#cic h2{color:#fff;margin:18px 0 0}
 </style>
-<div id="cic" hidden><div class="w">
+<div id="cic" hidden>
+<div class="hero"><div class="w">
 <button type="button" class="k" id="cicTutup">‹ Kembali</button>
 <h2>Perkiraan cicilan</h2>
+</div></div>
+<div class="w">
 <label for="cicF">Financing</label><select id="cicF"><option value="1.99">Akulaku</option><option value="2.9">Indodana</option><option value="2.6">Kredivo</option><option value="">HCI (Home Credit)</option></select>
 <label for="cicH">Harga barang (Rp)</label><input id="cicH" inputmode="numeric" placeholder="3.000.000">
 <label for="cicD">DP (Rp), kosongkan kalau tanpa DP</label><input id="cicD" inputmode="numeric" placeholder="0">
@@ -1851,10 +1860,12 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 
 <!-- Halaman Bandingkan Produk: dibuka dari menu Alat yang sudah tersedia -->
 <section id="comparePage" hidden aria-label="Bandingkan produk">
- <div class="cp-wrap">
+ <div class="cp-head hero"><div class="cp-wrap">
   <button type="button" class="cp-back" id="cpBack">‹ Kembali ke Alat</button>
   <h2>Bandingkan Produk</h2>
   <p class="cp-sub">Pilih dua produk dalam kategori yang sama untuk melihat perbedaannya.</p>
+ </div></div>
+ <div class="cp-wrap">
   <label for="cpCategory">Kategori produk</label>
   <select id="cpCategory"><option value="">Memuat kategori…</option></select>
   <div class="cp-grid">
