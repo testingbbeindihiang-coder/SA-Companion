@@ -318,13 +318,6 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 /* gelombang di bawah tulisan */
 #comparePage .hero::after,#cic .hero::after{height:58px}
 /* Header Bandingkan: mengecil jadi satu baris saat di-scroll */
-#comparePage .cp-head.compact{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:22px}
-#comparePage .cp-head.compact .cp-wrap{display:flex;align-items:center;gap:12px}
-#comparePage .cp-head.compact .cp-back{flex:none;width:44px;height:44px;padding:0;font-size:0}
-#comparePage .cp-head.compact .cp-back::before{content:"‹";font-size:28px;line-height:1}
-#comparePage .cp-head.compact h2{margin:0;font-size:1.15rem}
-#comparePage .cp-head.compact .cp-sub{display:none}
-#comparePage .cp-head.compact::after{height:18px}
 </style>
 
 </head>
@@ -1891,24 +1884,35 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
  </div>
 </section>
 <script>
-/* Header ringkas Bandingkan Produk */
+/* Header Bandingkan Produk: mengecil halus mengikuti geseran (--p dari 0 sampai 1) */
 (function(){
  var page=document.getElementById('comparePage');
  var head=page&&page.querySelector('.cp-head');
  if(!head) return;
- var selisih=0;
- page.addEventListener('scroll',function(){
-  var y=page.scrollTop, ringkas=head.classList.contains('compact');
-  if(!ringkas){
-   var penuh=head.offsetHeight;
-   head.classList.add('compact');
-   selisih=penuh-head.offsetHeight;
-   if(y>selisih){head.style.marginBottom=(selisih+4)+'px';}
-   else{head.classList.remove('compact');}
-  }else if(y<selisih-30){
-   head.classList.remove('compact');head.style.marginBottom='';
-  }
- },{passive:true});
+ var back=head.querySelector('.cp-back'), h2=head.querySelector('h2'), jarak=1, antre=false;
+ back.innerHTML='<i aria-hidden="true">‹</i><span>Kembali ke Alat</span>';
+ back.setAttribute('aria-label','Kembali ke Alat');
+ function atur(){
+  antre=false;
+  head.style.setProperty('--p',Math.min(1,Math.max(0,page.scrollTop/jarak)).toFixed(4));
+ }
+ function ukur(){
+  if(page.hidden) return;
+  head.classList.remove('siap');
+  head.style.setProperty('--p',0);
+  var isi=head.firstElementChild.offsetHeight, penuh=head.offsetHeight;
+  head.style.setProperty('--isi',isi+'px');
+  head.style.setProperty('--judul-y',h2.offsetTop+'px');
+  head.style.setProperty('--judul-t',h2.offsetHeight+'px');
+  head.style.setProperty('--tombol-w',back.offsetWidth+'px');
+  head.classList.add('siap');
+  page.style.setProperty('--head-penuh',penuh+'px');
+  jarak=Math.max(1,(isi-44)+4+34);
+  atur();
+ }
+ page.addEventListener('scroll',function(){if(!antre){antre=true;requestAnimationFrame(atur);}},{passive:true});
+ new MutationObserver(ukur).observe(page,{attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('resize',ukur);
 })();
 </script>
 <script>
@@ -2081,6 +2085,26 @@ html.kunci #navSheet .mcard,html.kunci #advisorModal .mcard,html.kunci #pilihMod
   },{passive:false});
 })();
 </script>
+
+<style>
+#comparePage .cp-head{position:fixed;top:0;left:0;right:0;margin:0;z-index:20;--p:0}
+#comparePage .cp-head+.cp-wrap{padding-top:calc(var(--head-penuh,230px) + 4px)}
+#comparePage .cp-head .cp-wrap{position:relative;display:flow-root}
+#comparePage .cp-back{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0;overflow:hidden;white-space:nowrap;width:max-content;min-width:44px}
+#comparePage .cp-back i{font-style:normal;font-size:calc(20px + 8px * var(--p));line-height:1;margin-top:-2px}
+#comparePage .cp-back span{margin-left:6px}
+#comparePage .cp-back:not(:only-child){padding:0 16px}
+#comparePage .cp-head h2{width:max-content;transform-origin:0 0}
+/* setelah diukur; --q: tombol dan judul bergeser lebih dulu supaya tidak bertabrakan */
+#comparePage .cp-head.siap{--q:min(1,var(--p) * 2.5)}
+#comparePage .cp-head.siap{padding-top:calc(14px - 4px * var(--p) + env(safe-area-inset-top,0px));padding-bottom:calc(56px - 34px * var(--p))}
+#comparePage .cp-head.siap .cp-wrap{height:calc(var(--isi) - (var(--isi) - 44px) * var(--p))}
+#comparePage .cp-head.siap .cp-back{width:calc(var(--tombol-w) - (var(--tombol-w) - 44px) * var(--q));padding:0}
+#comparePage .cp-head.siap .cp-back span{overflow:hidden;max-width:calc(160px * (1 - var(--q)));margin-left:calc(6px * (1 - var(--q)));opacity:calc(1 - 1.5 * var(--q))}
+#comparePage .cp-head.siap h2{transform:translate(calc(56px * var(--q)),calc((22px - var(--judul-t) * .37 - var(--judul-y)) * var(--p))) scale(calc(1 - .26 * var(--p)))}
+#comparePage .cp-head.siap .cp-sub{opacity:calc(1 - 2.5 * var(--p))}
+#comparePage .cp-head.hero::after{height:calc(58px - 40px * var(--p))}
+</style>
 
 </body>
 </html>
