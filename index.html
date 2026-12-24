@@ -276,6 +276,13 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 #comparePage .cp-product{min-width:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 #comparePage .cp-product h3{margin:0 0 8px;font-size:.9rem;color:var(--accent)}
 #comparePage .cp-result{margin-top:16px}
+#comparePage .cp-grid{margin-top:10px;align-items:start}
+#comparePage select[hidden]{display:none}
+#comparePage .cp-list{margin-top:6px;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#comparePage .cp-list[hidden]{display:none}
+#comparePage .cp-item{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:.85rem;overflow-wrap:anywhere}
+#comparePage .cp-none{padding:10px;font-size:.82rem;color:var(--sub)}
+#comparePage .cp-picked{margin-top:6px;font-size:.82rem;font-weight:650;overflow-wrap:anywhere}
 #comparePage .cp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 #comparePage .cp-cell{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
 #comparePage .cp-key{grid-column:1/-1;font-size:.76rem;font-weight:750;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin:8px 2px -3px}
@@ -1867,16 +1874,53 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
    showMessage(rows.length?'Pilih kategori dan dua produk.':'Belum ada materi Spesifikasi aktif di database.');
   }catch(e){showMessage('Gagal memuat produk. Periksa koneksi atau izin akses database, lalu coba lagi.');}
  }
+ /* Kotak cari: isinya diambil dari daftar produk kategori yang sedang dipilih */
+ var pickers=[a,b].map(function(sel){
+  var input=node('input'), list=node('div','cp-list'), picked=node('div','cp-picked');
+  input.type='search';input.autocomplete='off';input.id=sel.id+'Search';
+  sel.parentNode.querySelector('label').htmlFor=input.id;
+  sel.hidden=true;list.hidden=true;sel.after(input,list,picked);
+  function show(){
+   var words=input.value.toLowerCase().split(/\s+/).filter(Boolean);
+   var found=[].slice.call(sel.options).filter(function(o){
+    var t=o.textContent.toLowerCase();
+    return o.value&&words.every(function(w){return t.indexOf(w)>-1;});
+   });
+   list.replaceChildren();
+   found.forEach(function(o){
+    var item=node('button','cp-item',o.textContent);item.type='button';
+    item.addEventListener('click',function(){
+     sel.value=o.value;input.value=o.textContent;picked.textContent='✓ '+o.textContent;list.hidden=true;input.blur();
+    });
+    list.append(item);
+   });
+   if(!found.length)list.append(node('div','cp-none','Produk tidak ditemukan di kategori ini.'));
+   list.hidden=false;
+  }
+  input.addEventListener('focus',function(){input.select();show();});
+  input.addEventListener('click',show);
+  input.addEventListener('input',function(){sel.value='';picked.textContent='';show();});
+  document.addEventListener('click',function(e){if(e.target!==input&&!list.contains(e.target))list.hidden=true;});
+  function reset(){
+   input.value='';picked.textContent='';list.hidden=true;
+   input.disabled=!category.value;
+   input.placeholder=category.value?'Cari merek / tipe':'Pilih kategori dulu';
+  }
+  reset();
+  return {reset:reset};
+ });
+ function resetPickers(){pickers.forEach(function(p){p.reset();});}
  function fillProducts(){
   [a,b].forEach(function(sel){sel.replaceChildren();option(sel,'','Pilih produk');});
   var cat=category.value;
   rows.filter(function(x){return (x.category||'').trim()===cat;}).forEach(function(x){
    option(a,String(x.id),x.title);option(b,String(x.id),x.title);
   });
+  resetPickers();
   showMessage('Pilih dua produk untuk dibandingkan.');
  }
  category.addEventListener('change',fillProducts);
- $('cpReset').addEventListener('click',function(){category.value='';a.replaceChildren();b.replaceChildren();option(a,'','Pilih produk');option(b,'','Pilih produk');showMessage('Pilih kategori dan dua produk untuk mulai membandingkan.');});
+ $('cpReset').addEventListener('click',function(){category.value='';a.replaceChildren();b.replaceChildren();option(a,'','Pilih produk');option(b,'','Pilih produk');resetPickers();showMessage('Pilih kategori dan dua produk untuk mulai membandingkan.');});
  function parseContent(content){
   var lines=String(content||'').replace(/^\s*SPESIFIKASI\s*/i,'').split(/\r?\n/), out={}, current='Informasi';
   lines.forEach(function(line){
