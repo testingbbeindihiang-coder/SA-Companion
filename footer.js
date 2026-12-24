@@ -22,7 +22,7 @@
 
     var css = document.createElement("style");
     css.textContent =
-      "#sa-footer{position:fixed;left:0;right:0;bottom:0;background:#0E2650;color:#fff;" +
+      "#sa-footer{position:fixed;left:0;right:0;bottom:0;background:var(--fw3,#0095DA);color:#fff;" +
       "text-align:center;font-size:12px;line-height:22px;padding-top:2px;box-sizing:border-box}" +
       "#sa-footer svg{position:absolute;left:0;bottom:100%;width:100%;height:18px;display:block;margin-bottom:-1px}" +
       ".sa-menu{left:12px!important;right:12px!important;width:auto!important;margin:0 auto!important;" +
@@ -35,7 +35,7 @@
     f.id = "sa-footer";
     f.innerHTML =
       '<svg viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M0 12C70 0 160 0 240 8S350 18 400 4V18H0Z" fill="#0E2650"/>' +
+      '<path d="M0 12C70 0 160 0 240 8S350 18 400 4V18H0Z" style="fill:var(--fw3,#0095DA)"/>' +
       '<path d="M0 12C70 0 160 0 240 8S350 18 400 4" fill="none" stroke="#ffd200" stroke-opacity=".45" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
       "</svg>" + TEKS;
     var z = parseInt(getComputedStyle(menu).zIndex, 10) || 100;
