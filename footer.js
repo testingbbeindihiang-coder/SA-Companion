@@ -1,6 +1,6 @@
 // SA Companion: footer tipis yang menyatu dengan menu bawah
 (function () {
-  var TEKS = "SA Companion · v1.5 · Update 22 Des 2026";
+  var TEKS = "SA Companion · v1.5 · Update <span id=\"sa-tgl\">…</span>";
 
   // Cari menu bawah: elemen "fixed" yang berisi tulisan Beranda
   function cariMenu() {
@@ -42,6 +42,19 @@
     menu.style.zIndex = z;
     f.style.zIndex = z - 1;
     document.body.appendChild(f);
+
+    // Tanggal mengikuti "Last update" otomatis (#footLast di index.html)
+    var asal = document.getElementById("footLast");
+    var tgl = document.getElementById("sa-tgl");
+    function salin() {
+      tgl.textContent = asal.textContent;
+    }
+    if (asal) {
+      salin();
+      new MutationObserver(salin).observe(asal, { childList: true, characterData: true, subtree: true });
+    } else {
+      tgl.textContent = "-";
+    }
 
     function ukur() {
       // Samakan jarak menu ke tepi bawah layar (termasuk PWA iPhone)
