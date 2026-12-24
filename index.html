@@ -1675,10 +1675,15 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   });
 
   /* Tutup menu pilihan */
-  document.getElementById("navTutup").onclick = tutup;
+  /* Menu ditutup tanpa memilih: indikator kembali sesuai layar */
+  function batal(){
+    tutup();
+    tandai(document.querySelector('#chips .chip[aria-pressed="true"]') ? "materi" : "home");
+  }
+  document.getElementById("navTutup").onclick = batal;
 
   sheet.addEventListener("click",function(e){
-    if (e.target === sheet) tutup();
+    if (e.target === sheet) batal();
   });
 
   /* Sesuaikan posisi pill saat layar berubah */
@@ -1918,7 +1923,7 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
  function option(sel,value,label){var o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o);}
  function showMessage(msg){result.replaceChildren(node('div','cp-empty',msg));}
  function open(){page.hidden=false;document.body.style.overflow='hidden';if(!loaded)load();}
- function close(){page.hidden=true;document.body.style.overflow='';}
+ function close(){page.hidden=true;document.body.style.overflow='';var m=document.querySelector('button[data-n="alat"]');if(m)m.click();}
  $('cpBack').addEventListener('click',close);
  page.addEventListener('click',function(e){if(e.target===page)close();});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!page.hidden)close();});
