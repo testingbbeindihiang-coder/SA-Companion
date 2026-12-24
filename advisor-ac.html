@@ -64,8 +64,9 @@ small,.muted{display:block;color:var(--sub);font-size:.8rem;margin-top:10px}
 
 <section class="card">
 <h2>1. Ukuran Ruangan</h2>
-<label>Luas ruangan (m²)</label>
-<input id="area" type="number" min="1" max="200" placeholder="Contoh: 18">
+<label for="area">Ukuran ruangan</label>
+<input id="area" type="text" autocomplete="off" autocapitalize="off" placeholder="3x4, 8x10 ubin, atau 12">
+<div id="areaHint" aria-live="polite" style="margin:6px 2px 0;font-size:.8rem;opacity:.75">Isi salah satu: meter (3x4), ubin (8x10 ubin), atau luas (12). Ubin dianggap 40 cm; untuk ukuran lain tulis 8x10 ubin 60.</div>
 <label>Paparan sinar matahari</label>
 <select id="sun">
 <option value="normal">Normal / tidak terlalu panas</option>
@@ -119,6 +120,21 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const $ = id => document.getElementById(id);
 
 const PK_CLASSES = [0.5, 0.75, 1, 1.5, 2];
+
+// Satu kolom: "12" (m²), "3x4" (meter), "8x10 ubin" atau "8x10 ubin 60" (cm).
+function parseArea(text) {
+  const t = String(text).toLowerCase().replace(/,/g, ".").replace(/[×*]/g, "x").trim();
+  const N = "(\\d+(?:\\.\\d+)?)";
+  let m = new RegExp("^" + N + "\\s*x\\s*" + N + "\\s*(?:ubin|keramik)(?:\\s*" + N + "\\s*(?:cm)?(?:\\s*x\\s*\\3\\s*(?:cm)?)?)?$").exec(t);
+  if (m) {
+    const side = Number(m[3] || 40) / 100;
+    return Number(m[1]) * Number(m[2]) * side * side;
+  }
+  m = new RegExp("^" + N + "\\s*(?:m|meter)?\\s*x\\s*" + N + "\\s*(?:m|meter)?$").exec(t);
+  if (m) return Number(m[1]) * Number(m[2]);
+  m = new RegExp("^" + N + "\\s*(?:m2|m²|meter persegi|meter|m)?$").exec(t);
+  return m ? Number(m[1]) : NaN;
+}
 const PK_LABEL = {0.5:"½ PK", 0.75:"¾ PK", 1:"1 PK", 1.5:"1½ PK", 2:"2 PK"};
 // Kapasitas pendinginan umum per kelas PK (BTU/jam), tidak berkelipatan lurus.
 const PK_BTU = {0.5:5000, 0.75:7000, 1:9000, 1.5:12000, 2:18000};
@@ -244,11 +260,11 @@ function renderProducts(products, btu) {
 }
 
 $("recommend").addEventListener("click", async () => {
-  const area = Number($("area").value);
+  const area = parseArea($("area").value);
   const people = Number($("people").value);
 
   if (!Number.isFinite(area) || area <= 0 || area > 200 || !Number.isFinite(people) || people <= 0 || people > 30) {
-    $("status").textContent = "Masukkan luas ruangan 1–200 m² dan jumlah orang 1–30.";
+    $("status").textContent = "Isi ukuran ruangan (contoh 3x4, 8x10 ubin, atau 12; hasil 1–200 m²) dan jumlah orang 1–30.";
     return;
   }
 
@@ -272,6 +288,17 @@ $("recommend").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+
+// Tampilkan luas hasil hitungan sambil mengetik
+(function () {
+  const input = document.getElementById("area"), hint = document.getElementById("areaHint"), awal = hint.textContent;
+  input.addEventListener("input", function () {
+    const luas = parseArea(input.value);
+    hint.textContent = !input.value.trim() ? awal
+      : Number.isFinite(luas) ? "Luas ruangan ≈ " + luas.toLocaleString("id-ID", {maximumFractionDigits: 1}) + " m²"
+      : "Belum terbaca. Contoh: 3x4, 8x10 ubin, atau 12.";
+  });
+})();
 </script>
 </body>
 </html>
