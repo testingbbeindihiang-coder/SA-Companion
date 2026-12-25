@@ -157,6 +157,27 @@ function render(data){
   }
 }
 
+// Header halaman detail: tombol bulat di kiri judul, menempel saat di-scroll
+function pasangHeaderDetail(){
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+  if (!document.getElementById("detailBar")){
+    const css = document.createElement("style");
+    css.textContent = "#detailBar{display:none}" +
+      "body.mode-detail .hero>*:not(#detailBar),body.mode-detail #home{display:none!important}" +
+      "body.mode-detail #detailBar{display:flex;align-items:center;gap:12px;position:relative;z-index:30}" +
+      "#detailBar button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}" +
+      "#detailBar h2{margin:0;font-size:1.2rem;color:#fff}";
+    document.head.append(css);
+    const bar = document.createElement("div");
+    bar.id = "detailBar";
+    bar.innerHTML = '<button type="button" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Detail materi</h2>';
+    bar.querySelector("button").addEventListener("click", function(){ history.back(); });
+    hero.append(bar);
+  }
+  document.body.classList.add("mode-detail");
+}
+
 function showDetail(x){
   inDetail = true;
   stat.hidden = true;
@@ -164,11 +185,7 @@ function showDetail(x){
   $status.textContent = "";
   $res.replaceChildren();
 
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "kembali";
-  back.textContent = "← Kembali ke layar utama";
-  back.addEventListener("click", function(){ history.back(); });
+  pasangHeaderDetail();
 
   const el = document.createElement("article");
   el.className = "item";
@@ -213,8 +230,6 @@ function showDetail(x){
     el.append(bs);
   }
 
-  $res.append(back);
-
   if (adm()){
     const bar = document.createElement("div");
     bar.style.cssText = "display:flex;gap:8px;margin-bottom:12px";
@@ -244,20 +259,13 @@ function showDetail(x){
 
   $res.append(el);
 
-  const backBawah = document.createElement("button");
-  backBawah.type = "button";
-  backBawah.className = "kembali";
-  backBawah.style.cssText = "display:block;width:100%;margin:16px 0 24px;text-align:center";
-  backBawah.textContent = "← Kembali ke halaman utama";
-  backBawah.addEventListener("click", function(){ history.back(); });
-  $res.append(backBawah);
-
   history.pushState({ detail: true }, "");
   window.scrollTo(0, 0);
 }
 
 function kembaliKeDaftar(){
   inDetail = false;
+  document.body.classList.remove("mode-detail");
   stat.hidden = !adm();
   if (lastData){
     render(lastData);
@@ -557,3 +565,8 @@ search();
 var _c = document.createElement("script"); _c.src = "camera.js"; document.body.append(_c);
 var _k = document.createElement("script"); _k.src = "kategori.js?v=6"; document.body.append(_k);
 var _f = document.createElement("script"); _f.src = "foto.js"; document.body.append(_f);
+
+// Menu bawah diketuk saat di halaman detail: kembalikan header biasa
+document.addEventListener("click", function(e){
+  if (inDetail && e.target.closest("#bnav button")) kembaliKeDaftar();
+}, true);
