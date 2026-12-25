@@ -2105,5 +2105,28 @@ html.kunci #navSheet .mcard,html.kunci #advisorModal .mcard,html.kunci #pilihMod
   });
 })();
 </script>
+<script>
+/* iPhone: setelah keyboard ditutup, header dan menu bawah kadang tertinggal bergeser.
+   Gulir 1px bolak-balik supaya Safari menghitung ulang posisinya. */
+(function(){
+  if(!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  function mengetik(){ var a=document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function rapikan(){
+    if(mengetik()) return;
+    var y=window.scrollY, lama=document.body.style.minHeight;
+    document.body.style.minHeight=(window.innerHeight+y+2)+"px";
+    window.scrollTo(0,y+1); window.scrollTo(0,y);
+    document.body.style.minHeight=lama;
+  }
+  function jadwal(){ setTimeout(rapikan,100); setTimeout(rapikan,450); }
+  document.addEventListener("focusout",jadwal);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",jadwal);
+  document.addEventListener("visibilitychange",jadwal);
+  /* Mulai menggeser daftar: tutup keyboard dulu */
+  document.addEventListener("touchmove",function(){
+    var a=document.activeElement; if(a && a.id==="q") a.blur();
+  },{passive:true});
+})();
+</script>
 </body>
 </html>
