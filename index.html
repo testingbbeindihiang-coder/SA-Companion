@@ -1994,11 +1994,40 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
  category.addEventListener('change',fillProducts);
  $('cpReset').addEventListener('click',function(){category.value='';a.replaceChildren();b.replaceChildren();option(a,'','Pilih produk');option(b,'','Pilih produk');resetPickers();showMessage('Pilih kategori dan dua produk untuk mulai membandingkan.');});
  /* Samakan nama label supaya data yang sama tidak terbaca kosong */
- var SAMA={'brand':'merek','merk':'merek','tipe':'model','type':'model','jenis produk':'jenis','daya pemanas / daya masukan':'daya pemanas','daya maksimum':'daya maksimal','garansi resmi':'garansi','dimensi produk':'dimensi','ukuran produk':'dimensi','berat produk':'berat'};
+ function samakan(id,value){
+  var urut='', m=id.match(/\s*\(([ptlwhd]\s*[x×]\s*[ptlwhd]\s*[x×]\s*[ptlwhd]|lebar\s*[x×][^)]*)\)/);
+  if(/^dimensi/.test(id)&&m){urut=m[1].toUpperCase();id=id.replace(m[0],'').trim();}
+  var aturan=[
+   [/^(merk|brand)$/,'merek'],
+   [/^type$/,'tipe'],
+   [/^jenis produk$/,'jenis'],
+   [/^berat( bersih)?( produk| unit| tv)?$|^berat netto$|^bobot$/,'berat'],
+   [/^berat( tv| unit)? dengan stand$/,'berat dengan stand'],
+   [/^berat( tv| unit)? tanpa stand$/,'berat tanpa stand'],
+   [/^berat (kotor(\/kemasan)?|gross)$/,'berat kotor'],
+   [/^berat( bersih)? indoor$/,'berat indoor'],
+   [/^(dimensi|ukuran)( produk| unit| resmi| dalam cm)?$/,'dimensi'],
+   [/^dimensi( tv)? dengan stand$/,'dimensi dengan stand'],
+   [/^dimensi( tv)? tanpa stand$/,'dimensi tanpa stand'],
+   [/^garansi resmi( .+)?$/,'garansi'],
+   [/^tegangan( listrik|\s*\/\s*frekuensi)?$/,'tegangan'],
+   [/^refrigeran$/,'refrigerant'],
+   [/^daya( listrik)?$/,'konsumsi daya'],
+   [/^daya (maksimal|maksimum)$/,'daya maksimal'],
+   [/^daya pemanas \/ daya masukan$/,'daya pemanas'],
+   [/^(netto|kapasitas netto)$/,'total netto'],
+   [/^(gross|kapasitas gross)$/,'total gross']
+  ];
+  /* "Ukuran: 14 inci" bukan dimensi: hanya digabung kalau bentuknya A x B */
+  if(!(id==='ukuran'&&!/\d\s*(mm|cm)?\s*[x×]\s*\d/i.test(value))){
+   for(var i=0;i<aturan.length;i++){if(aturan[i][0].test(id)){id=aturan[i][1];break;}}
+  }
+  return {id:id,value:urut&&value?value+' ('+urut+')':value};
+ }
  function parseContent(content){
   var out={}, section='Informasi', last=null;
   function add(label,value){
-   var id=label.toLowerCase().replace(/\s+/g,' ').trim();id=SAMA[id]||id;
+   var id=label.toLowerCase().replace(/\s+/g,' ').trim();var s=samakan(id,value);id=s.id;value=s.value;
    if(!out[id]){out[id]={label:id.charAt(0).toUpperCase()+id.slice(1),value:value};}
    else if(out[id].value.indexOf(value)<0){out[id].value+=(out[id].value?'\n':'')+value;}
    last=id;
