@@ -539,7 +539,7 @@ const fab = document.createElement("button");
 fab.type = "button";
 fab.textContent = "+ Tambah";
 fab.hidden = true;
-fab.style.cssText = "position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;padding:14px 20px;border-radius:999px;border:0;background:#16a34a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)";
+fab.style.cssText = "position:fixed;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:41;padding:14px 20px;border-radius:999px;border:0;background:#16a34a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)";
 fab.onclick = function(){ formAdmin(null); };
 document.body.append(fab);
 
