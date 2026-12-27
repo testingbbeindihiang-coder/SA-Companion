@@ -1817,6 +1817,8 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 #cic .h b{display:block;font-size:30px;color:var(--accent);margin:4px 0 8px}
 #cic .h div{font-size:14px;margin-top:4px}
 #cic p{font-size:12px;color:var(--sub)}
+#cic [hidden]{display:none}
+#cic #cicJ{width:20px;height:20px;margin:0 8px 0 0;vertical-align:middle}
 #cic{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'><path d='M0 22C70 4 160 4 240 18S350 34 400 12V40H0Z' fill='%230095DA'/><path d='M0 22C70 4 160 4 240 18S350 34 400 12' fill='none' stroke='%23ffd200' stroke-opacity='.35' stroke-width='1.5'/></svg>") bottom/100% 22px no-repeat,var(--bg);padding-top:0}
 #cic .hero{margin:0 -16px 8px;padding-bottom:58px}
 #cic .k{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
@@ -1831,6 +1833,8 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
 <label for="cicF">Financing</label><select id="cicF"><option value="1.99">Akulaku</option><option value="2.9">Indodana</option><option value="2.6">Kredivo</option><option value="">HCI (Home Credit)</option></select>
 <label for="cicH">Harga barang (Rp)</label><input id="cicH" inputmode="numeric" placeholder="3.000.000">
 <label for="cicD">DP (Rp), kosongkan kalau tanpa DP</label><input id="cicD" inputmode="numeric" placeholder="0">
+<label id="cicJL"><input type="checkbox" id="cicJ"> Pakai asuransi AkuJaga (premi otomatis)</label>
+<div id="cicSW" hidden><label for="cicS">Premi asuransi per bulan (Rp), kosongkan kalau tanpa asuransi</label><input id="cicS" inputmode="numeric" placeholder="0"></div>
 <label for="cicT">Tenor</label><select id="cicT"><option value="3">3 bulan</option><option value="6" selected>6 bulan</option><option value="9">9 bulan</option><option value="12">12 bulan</option><option value="24">24 bulan</option></select>
 <label for="cicB">Bunga per bulan (%), bisa diubah</label><input id="cicB" inputmode="decimal" value="1.99">
 <label for="cicA">Biaya admin (Rp), kalau ada</label><input id="cicA" inputmode="numeric" placeholder="0">
@@ -1849,17 +1853,21 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
     if(!h){r.textContent="Isi harga barang dulu.";return;}
     if(d>=h){r.textContent="DP harus lebih kecil dari harga barang.";return;}
     if(teks===""||!(b>=0)){r.textContent="Isi bunga per bulan sesuai info petugas financing.";return;}
-    var pokok=h-d,c=Math.ceil(pokok/t+pokok*b/100);
-    r.innerHTML="Cicilan per bulan<b>"+rp(c)+"</b><div>Pokok dibiayai: "+rp(pokok)+"</div><div>DP: "+rp(d)+"</div><div>Admin: "+rp(a)+"</div><div>Total bayar: "+rp(d+c*t+a)+"</div>";
+    var aku=$("cicF").selectedOptions[0].text==="Akulaku",jaga=aku&&$("cicJ").checked;
+    if(jaga&&([6,9,12].indexOf(t)<0||h>20000000)){r.textContent="Tabel AkuJaga hanya untuk tenor 6, 9, 12 bulan dan harga sampai Rp20 juta. Ubah pilihan atau hilangkan centang.";return;}
+    var s=jaga?Math.ceil(h*6/1000):(aku?0:angka("cicS")),pokok=h-d,dasar=Math.ceil(pokok/t+pokok*b/100),c=dasar+s;
+    r.innerHTML="Cicilan per bulan"+(s?" dengan asuransi":"")+"<b>"+rp(c)+"</b>"+(s?"<div>Tanpa asuransi: "+rp(dasar)+" per bulan</div><div>Premi asuransi: "+rp(s)+" per bulan</div><div>Total premi: "+rp(s*t)+"</div>":"")+"<div>Pokok dibiayai: "+rp(pokok)+"</div><div>DP: "+rp(d)+"</div><div>Admin: "+rp(a)+"</div><div>Total bayar: "+rp(d+c*t+a)+"</div>";
   }
-  ["cicH","cicD","cicA"].forEach(function(id){
+  ["cicH","cicD","cicS","cicA"].forEach(function(id){
     $(id).addEventListener("input",function(){
       var n=angka(id);this.value=n?n.toLocaleString("id-ID"):"";hitung();
     });
   });
   $("cicB").addEventListener("input",hitung);
   $("cicT").addEventListener("change",hitung);
-  $("cicF").addEventListener("change",function(){$("cicB").value=this.value;hitung();});
+  function asuransi(){var aku=$("cicF").selectedOptions[0].text==="Akulaku";$("cicJL").hidden=!aku;$("cicSW").hidden=aku;}
+  $("cicJ").addEventListener("change",hitung);
+  $("cicF").addEventListener("change",function(){$("cicB").value=this.value;$("cicS").value="";$("cicJ").checked=false;asuransi();hitung();});
   $("cicTutup").onclick=function(){box.hidden=true;document.body.style.overflow="";var m=document.querySelector('button[data-n="alat"]');if(m)m.click();};
   window.bukaCicilan=function(){box.hidden=false;document.body.style.overflow="hidden";hitung();};
 })();
