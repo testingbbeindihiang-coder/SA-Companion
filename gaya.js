@@ -1,8 +1,10 @@
 /* SA-Companion: gambar kartu + gaya tampilan baru (bisa kembali ke klasik) */
 (function(){
-  var KUNCI="sa_gaya", root=document.documentElement;
-  function baca(){try{return localStorage.getItem(KUNCI)||"baru"}catch(e){return "baru"}}
-  root.setAttribute("data-gaya",baca());
+  var root=document.documentElement;
+  var mode="klasik";
+  try{if(localStorage.getItem("sa_tampilan")==="baru") mode="baru"}catch(e){}
+  if(root.getAttribute("data-ui")) mode=root.getAttribute("data-ui");
+  root.setAttribute("data-gaya",mode);
   var G=[[/cicilan/i,"k-cicilan"],[/banding/i,"k-banding"],[/^\s*ac\b/i,"k-ac"],[/klaim|blibli ?care/i,"k-care"],
     [/pengiriman/i,"k-kirim"],[/trade/i,"k-tradein"],[/mesin cuci/i,"k-cuci"],[/^\s*tv\b/i,"k-tv"],
     [/spesifikasi/i,"IMG_7968"],[/teknologi/i,"IMG_7969"],[/psikologi|tips/i,"IMG_7967"]];
@@ -115,19 +117,15 @@ html[data-gaya=baru] #bnav .bar *:not(button):not(svg):not(svg *){background:tra
     document.querySelectorAll("img.kimg").forEach(bersihkan);
     ikonMenu();
   }
-  function tombol(){
-    var menu=document.getElementById("menuPanel"); if(!menu) return;
-    var t=document.createElement("button");t.type="button";t.className="mitem";
-    function label(){t.textContent="🎨 Gaya: "+(root.getAttribute("data-gaya")==="baru"?"Baru (ketuk untuk Klasik)":"Klasik (ketuk untuk Baru)")}
-    t.onclick=function(){
-      var n=root.getAttribute("data-gaya")==="baru"?"klasik":"baru";
-      root.setAttribute("data-gaya",n);try{localStorage.setItem(KUNCI,n)}catch(e){} label();statusBar();
-      if(n==="baru") ikonMenu(); else document.querySelectorAll("#bnav .ikon-baru").forEach(function(x){if(x.nextElementSibling)x.nextElementSibling.style.display="";x.remove()});
-    };
-    label();menu.insertBefore(t,menu.firstChild);
-  }
   function mulai(){
-    statusBar();tombol();pasang();
+    var kini=root.getAttribute("data-ui")||mode;
+    root.setAttribute("data-gaya",kini);
+    /* tombol Tampilan diganti: muat ulang agar semuanya ikut */
+    new MutationObserver(function(){
+      if(root.getAttribute("data-ui")!==kini) location.reload();
+    }).observe(root,{attributes:true,attributeFilter:["data-ui"]});
+    if(kini!=="baru") return;
+    statusBar();pasang();
     new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mulai); else mulai();
