@@ -27,8 +27,10 @@ html[data-gaya=baru] #bnav .bar{background:#14121f!important;border-radius:99px!
 html[data-gaya=baru] #bnav button{color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
 html[data-gaya=baru] #bnav button:focus-visible{outline:2px solid #b9a7f7!important}
 html[data-gaya=baru] #bnav button[aria-current=page]{background:#fff!important;color:#14121f!important;border-radius:99px}
-html[data-gaya=baru] .tombol-advisor{background:#14121f!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:99px!important}
-html[data-gaya=baru] .tombol-advisor :is(b,small,span){color:#fff!important}`;
+html[data-gaya=baru] .tombol-advisor:not(#x):not(#y){background:#c9bbfa!important;color:#15131f!important;border:0!important;box-shadow:none!important}
+html[data-gaya=baru] .tombol-advisor:not(#x) :is(b,small,span){color:#15131f!important}
+html[data-gaya=baru] img.kimg{background:transparent!important;padding:0}
+#bnav svg.ikon-baru{width:24px;height:24px;fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`;
   var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 
   var warnaAsli=null;
@@ -46,9 +48,54 @@ html[data-gaya=baru] .tombol-advisor :is(b,small,span){color:#fff!important}`;
     else if(warnaAsli) m.setAttribute("content",warnaAsli);
     else m.removeAttribute("content");
   }
+  var IKON=[[/beranda|home/i,'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],
+    [/kategori|produk|menu|semua/i,'<rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/>'],
+    [/banding|statistik/i,'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'],
+    [/cari|search/i,'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'],
+    [/scan|foto|kamera/i,'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+    [/advisor|tanya|bantu/i,'<path d="M4 5h16v11H9l-5 4z"/>'],
+    [/profil|akun|admin/i,'<circle cx="12" cy="8" r="4"/><path d="M5 20c1-5 13-5 14 0"/>']];
+  function ikonMenu(){
+    if(root.getAttribute("data-gaya")!=="baru") return;
+    document.querySelectorAll("#bnav button,#bnav a").forEach(function(el){
+      var lama=el.querySelector("svg:not(.ikon-baru)"); if(!lama||el.querySelector(".ikon-baru")) return;
+      var teks=el.textContent+" "+(el.getAttribute("aria-label")||"");
+      var k=IKON.find(function(x){return x[0].test(teks)}); if(!k) return;
+      var n=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      n.setAttribute("viewBox","0 0 24 24");n.setAttribute("class","ikon-baru");n.setAttribute("aria-hidden","true");
+      n.innerHTML=k[1];lama.style.display="none";lama.parentNode.insertBefore(n,lama);
+    });
+  }
+  /* hapus latar putih yang tersambung ke tepi gambar */
+  function bersihkan(img){
+    if(img.dataset.bersih) return;
+    if(!img.complete||!img.naturalWidth){img.addEventListener("load",function(){bersihkan(img)},{once:true});return}
+    img.dataset.bersih="1";
+    try{
+      var w=img.naturalWidth,h=img.naturalHeight,sk=Math.min(1,320/Math.max(w,h));
+      w=Math.round(w*sk);h=Math.round(h*sk);
+      var c=document.createElement("canvas");c.width=w;c.height=h;
+      var x=c.getContext("2d");x.drawImage(img,0,0,w,h);
+      var d=x.getImageData(0,0,w,h),p=d.data,cek=new Uint8Array(w*h),antri=[],i;
+      function tambah(n){
+        if(cek[n]) return; cek[n]=1; var j=n*4;
+        if(p[j+3]<20||Math.min(p[j],p[j+1],p[j+2])>=244) antri.push(n);
+      }
+      for(i=0;i<w;i++){tambah(i);tambah((h-1)*w+i)}
+      for(i=0;i<h;i++){tambah(i*w);tambah(i*w+w-1)}
+      while(antri.length){
+        var n=antri.pop(),kx=n%w; p[n*4+3]=0;
+        if(kx>0)tambah(n-1); if(kx<w-1)tambah(n+1); if(n>=w)tambah(n-w); if(n<w*(h-1))tambah(n+w);
+      }
+      x.putImageData(d,0,0);img.src=c.toDataURL("image/png");
+    }catch(e){}
+  }
   function pasang(){
     document.querySelectorAll("a,button").forEach(function(el){
-      if(/^\W*product advisor\b/i.test(el.textContent.trim())) el.classList.add("tombol-advisor");
+      if(/^\W*product\s*advisor/i.test(el.textContent.trim())) el.classList.add("tombol-advisor");
+    });
+    document.querySelectorAll(".prod,.topik,.item,.mcard .pilih>*").forEach(function(el){
+      if(/^\W*product\s*advisor/i.test(el.textContent.trim())) el.classList.add("tombol-advisor");
     });
     document.querySelectorAll(".prod,.topik,.chip,#navSheet .pilih button,.mcard a,.mcard button").forEach(function(el){
       var ic=el.querySelector("svg.ic"); if(!ic) return;
@@ -57,6 +104,8 @@ html[data-gaya=baru] .tombol-advisor :is(b,small,span){color:#fff!important}`;
       var i=document.createElement("img");i.className="kimg";i.alt="";i.src=g[1]+".webp";
       ic.replaceWith(i);
     });
+    document.querySelectorAll("img.kimg").forEach(bersihkan);
+    ikonMenu();
   }
   function tombol(){
     var menu=document.getElementById("menuPanel"); if(!menu) return;
@@ -65,6 +114,7 @@ html[data-gaya=baru] .tombol-advisor :is(b,small,span){color:#fff!important}`;
     t.onclick=function(){
       var n=root.getAttribute("data-gaya")==="baru"?"klasik":"baru";
       root.setAttribute("data-gaya",n);try{localStorage.setItem(KUNCI,n)}catch(e){} label();statusBar();
+      if(n==="baru") ikonMenu(); else document.querySelectorAll("#bnav .ikon-baru").forEach(function(x){if(x.nextElementSibling)x.nextElementSibling.style.display="";x.remove()});
     };
     label();menu.insertBefore(t,menu.firstChild);
   }
