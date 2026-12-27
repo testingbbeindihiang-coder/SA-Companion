@@ -34,6 +34,26 @@
     B+'#topik [data-k="instalasi"]{background-image:url('+ikon.ac+');background-position:center 8px;background-size:auto 34px}',
     B+'#topik [data-k="instalasi"] > svg{visibility:hidden}'
   ].join("\n");
+  css += "\n" + [
+    '#bannerBaru{display:none}',
+    B+'.hero{background:var(--bg);color:var(--text);box-shadow:none}',
+    B+'.hero::after,'+B+'.brand .logo,'+B+'.brand p,'+B+'.brand .by{display:none}',
+    B+'.brand{justify-content:center;text-align:center;min-height:44px}',
+    B+'.brand h1{font-size:0;color:var(--text)}',
+    B+'.brand h1::after{content:"Halo, SA";font-size:1.2rem}',
+    B+'.menubtn{background:var(--card);border:1px solid var(--line);color:var(--text)}',
+    B+'body.home #home{display:flex;flex-direction:column}',
+    B+'body.home #bannerBaru{display:block;order:-3;text-align:left;border:0;border-radius:28px;padding:22px 130px 22px 20px;margin:0 0 14px;font:inherit;color:#10131f;background:#a9c6ff url('+ikon.ac+') right 12px center/auto 76px no-repeat}',
+    B+'#bannerBaru b{display:block;font-size:1.6rem;line-height:1.15;margin-bottom:6px}',
+    B+'body.home #topik{order:-2;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}',
+    B+'#topik .topik{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 2px;font-size:.72rem}',
+    B+'body.home #materiBaru{order:-1}',
+    B+'body.home #home>#topik{display:grid!important;flex:none}',
+    B+'#topik .topik b{font-size:.74rem!important}',
+    B+'#topik .topik small,'+B+'body.home #advisorBtn{display:none!important}',
+    B+'#sa-footer,'+B+'#bnav{background:var(--bg)!important;color:var(--sub)!important;box-shadow:none}',
+    B+'#sa-footer svg:not(#bnav svg){display:none}'
+  ].join("\n");
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -63,6 +83,15 @@
     grid.appendChild(b);
   });
   var home = document.getElementById("home");
+  var banner = document.createElement("button");
+  banner.type = "button";
+  banner.id = "bannerBaru";
+  banner.innerHTML = "<b>Product<br>Advisor</b>Bantu pilihkan produk";
+  banner.addEventListener("click", function(){
+    var a = document.getElementById("advisorBtn");
+    if (a) a.click();
+  });
+  if (home) home.appendChild(banner);
   if (home) home.insertBefore(grid, home.firstChild);
 
   var menuTema = document.getElementById("menuTema");
