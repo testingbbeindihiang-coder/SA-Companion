@@ -462,23 +462,39 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
   </div>
 </div>
 
+<style>
+#daerahModal{z-index:2000;background:#f6f6f8;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;padding:0}
+#daerahModal>svg{position:absolute;top:0;left:0;width:100%;height:190px}
+#daerahModal>i{position:absolute;border-radius:28px;pointer-events:none}
+#daerahModal .mcard{position:relative;z-index:1;width:calc(100% - 68px);max-width:360px;max-height:86dvh;background:#fff;color:#15131f;border:0;border-radius:24px;padding:18px;box-shadow:0 14px 40px #2a215026}
+#daerahModal h3{margin:0 0 8px;font-size:15px;color:#15131f}#daerahModal h3 small{font-weight:400;color:#6d6a7c}
+#daerahList{display:flex;flex-direction:column;gap:5px;margin:0}
+#daerahList button,#temaPilih button{font:inherit;background:#fff;color:#15131f;border:1px solid #e6e3f2;cursor:pointer}
+#daerahList button{border-radius:11px;padding:7px 12px;margin:0;text-align:left;font-size:12px}
+#daerahList button[aria-pressed=true]{border-color:#15131f;background:#efecfb;font-weight:700}
+#daerahLainInput{width:100%;box-sizing:border-box;margin-top:5px;padding:8px 12px;border-radius:11px;border:1px solid #c9bbfa;background:#fff;color:#15131f;font:inherit;font-size:16px}
+#temaPilih{display:flex;gap:10px}
+#temaPilih button{flex:1;border-width:2px;border-radius:16px;padding:8px;font-size:13px;font-weight:700}
+#temaPilih button[aria-pressed=true]{border-color:#15131f}
+#temaPilih b{display:block;height:34px;border-radius:10px;margin-bottom:5px}
+#temaKet{text-align:center;font-size:11px;color:#a84a14;margin:10px 0;min-height:1.3em}
+#daerahLanjut{width:100%;border:0;border-radius:99px;padding:11px;font:inherit;font-size:13px;font-weight:700;background:#15131f;color:#fff}
+#daerahLanjut:disabled{background:#d9d7e2;color:#6d6a7c}
+</style>
 <div class="mback" id="daerahModal" hidden>
+<svg viewBox="0 0 414 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H414V125C330 165 280 90 190 115S60 165 0 125Z" fill="#3FC1F5" opacity=".45"/><path d="M0 0H414V100C330 140 270 65 180 92S60 140 0 102Z" fill="#0B5BD3"/><path d="M414 100C330 140 270 65 180 92S60 140 0 102" fill="none" stroke="#FFD93B" stroke-width="3"/><path d="M350 5L305 70h35l-18 55 70-85h-38l20-40Z" fill="#fff" opacity=".16"/><path d="M45 35l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#fff" opacity=".8"/></svg>
+<i style="left:-7%;bottom:-25px;width:130px;height:130px;background:#fba6f4;transform:rotate(-18deg)"></i><i style="left:17%;bottom:-55px;width:120px;height:120px;background:#ffc15c;transform:rotate(14deg)"></i><i style="left:40%;bottom:-30px;width:105px;height:105px;background:#b9a7f7;transform:rotate(-10deg)"></i><i style="left:60%;bottom:-50px;width:130px;height:130px;background:#a9cdfb;transform:rotate(20deg)"></i><i style="left:82%;bottom:-10px;width:100px;height:100px;background:#fba6f4;transform:rotate(-14deg)"></i><i style="left:7%;bottom:70px;width:44px;height:44px;background:#a9cdfb;transform:rotate(22deg)"></i><i style="left:86%;bottom:105px;width:38px;height:38px;background:#ffc15c;transform:rotate(16deg)"></i>
   <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="daerahTitle">
-    <h3 id="daerahTitle">Dari daerah mana?</h3>
-    <p class="msub">Dipilih sekali saja, supaya kami tahu sebaran pemakai aplikasi. Tidak ada data pribadi yang diminta.</p>
-    <div class="pilih" id="daerahList"></div>
-    <div id="daerahLain" hidden>
-      <label for="daerahLainInput">Ketik nama kota/daerah</label>
-      <input id="daerahLainInput" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: Cirebon">
-      <p class="merr" id="daerahLainErr" role="alert"></p>
-      <div class="mrow">
-        <button type="button" id="daerahLainBatal">Kembali</button>
-        <button type="button" class="go" id="daerahLainSimpan">Simpan</button>
-      </div>
+    <h3 id="daerahTitle">Dari daerah mana? <small>(boleh kosong)</small></h3>
+    <div id="daerahList"></div>
+    <input id="daerahLainInput" type="text" maxlength="40" autocomplete="off" placeholder="Ketik nama kota/daerah" aria-label="Nama kota atau daerah" hidden>
+    <h3 style="margin-top:14px">Pilih tema</h3>
+    <div id="temaPilih">
+      <button type="button" data-t="klasik" aria-pressed="false"><b style="background:linear-gradient(#0B5BD3 65%,#FFD93B 65% 72%,#3FC1F5 72%)"></b>Klasik</button>
+      <button type="button" data-t="baru" aria-pressed="false"><b style="background:linear-gradient(90deg,#b9a7f7 34%,#fba6f4 34% 67%,#a9cdfb 67%)"></b>Pastel</button>
     </div>
-    <div class="mrow" id="daerahBawah">
-      <button type="button" id="daerahLewati">Lewati dulu</button>
-    </div>
+    <p id="temaKet" role="status">Pilih tema dulu untuk lanjut</p>
+    <button type="button" id="daerahLanjut" disabled>Lanjut</button>
   </div>
 </div>
 
@@ -927,7 +943,7 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 /* Pencatat perangkat anonim + pilihan daerah saat pertama dibuka */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var DEV_KEY = "sa_dev", DAE_KEY = "sa_daerah", SKIP_KEY = "sa_skip_daerah";
+  var DEV_KEY = "sa_dev", DAE_KEY = "sa_daerah";
   var modal = $("daerahModal");
   if (!modal || typeof SUPABASE_URL === "undefined") return;
 
@@ -961,71 +977,59 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
     }).catch(function(){});
   }
 
-  function tutup(){ modal.hidden = true; }
-
-  function pilih(nama){
-    nama = (nama || "").trim().slice(0, 40);
-    if (!nama) return;
-    simpanLokal(DAE_KEY, nama);
-    catat(nama);
-    tutup();
-  }
-
   function tampilkan(daftar){
-    var list = $("daerahList");
+    var list = $("daerahList"), isian = $("daerahLainInput"), daerah = "", tema = "";
+    function tandai(box, b){
+      [].forEach.call(box.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    }
     list.textContent = "";
-    daftar.forEach(function(n){
+    daftar.concat("Lainnya (ketik sendiri)").forEach(function(n, i){
       var b = document.createElement("button");
       b.type = "button";
       b.textContent = n;
-      b.addEventListener("click", function(){ pilih(n); });
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){
+        var batal = b.getAttribute("aria-pressed") === "true";
+        tandai(list, batal ? null : b);
+        var lain = !batal && i === daftar.length;
+        daerah = batal || lain ? "" : n;
+        isian.hidden = !lain;
+        if (lain) isian.focus();
+      });
       list.appendChild(b);
     });
-    var lain = document.createElement("button");
-    lain.type = "button";
-    lain.textContent = "Lainnya (ketik sendiri)";
-    lain.addEventListener("click", function(){
-      list.hidden = true;
-      $("daerahBawah").hidden = true;
-      $("daerahLain").hidden = false;
-      $("daerahLainInput").focus();
+    [].forEach.call($("temaPilih").children, function(b){
+      b.addEventListener("click", function(){
+        tema = b.dataset.t;
+        tandai($("temaPilih"), b);
+        $("temaKet").textContent = "";
+        $("daerahLanjut").disabled = false;
+      });
     });
-    list.appendChild(lain);
+    $("daerahLanjut").addEventListener("click", function(){
+      var v = isian.hidden ? daerah : isian.value.trim();
+      if (v && v.length < 3){ $("temaKet").textContent = "Nama daerah minimal 3 huruf, atau kosongkan."; return; }
+      if (!tema) return;
+      v = v.slice(0, 40);
+      if (v){ simpanLokal(DAE_KEY, v); catat(v); }
+      simpanLokal("sa_tampilan", tema);
+      modal.hidden = true;
+      if (tema === "baru") location.reload();
+    });
     modal.hidden = false;
   }
 
-  $("daerahLainBatal").addEventListener("click", function(){
-    $("daerahLain").hidden = true;
-    $("daerahList").hidden = false;
-    $("daerahBawah").hidden = false;
-    $("daerahLainErr").textContent = "";
-  });
-  $("daerahLainSimpan").addEventListener("click", function(){
-    var v = $("daerahLainInput").value.trim();
-    if (v.length < 3){ $("daerahLainErr").textContent = "Isi nama kota/daerah minimal 3 huruf."; return; }
-    pilih(v);
-  });
-  $("daerahLewati").addEventListener("click", function(){
-    try{ sessionStorage.setItem(SKIP_KEY, "1"); }catch(e){}
-    tutup();
-  });
-
   var tersimpan = ambilLokal(DAE_KEY);
   catat(tersimpan);
+  if (tersimpan || ambilLokal("sa_tampilan")) return;
 
-  var dilewati = false;
-  try{ dilewati = sessionStorage.getItem(SKIP_KEY) === "1"; }catch(e){}
-  if (tersimpan || dilewati) return;
-
-  setTimeout(function(){
-    fetch(SUPABASE_URL + "/rest/v1/daerah?select=nama&order=urutan.asc,id.asc", {
-      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-      cache: "no-store"
-    })
-    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(rows){ tampilkan(rows.map(function(x){ return x.nama; })); })
-    .catch(function(){});
-  }, 900);
+  fetch(SUPABASE_URL + "/rest/v1/daerah?select=nama&order=urutan.asc,id.asc", {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+    cache: "no-store"
+  })
+  .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(rows){ tampilkan(rows.map(function(x){ return x.nama; })); })
+  .catch(function(){ tampilkan([]); });
 })();
 </script>
 <script>

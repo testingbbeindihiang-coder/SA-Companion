@@ -107,7 +107,7 @@
 
   function pasang(mode){
     root.setAttribute("data-ui", mode);
-    item.querySelector("small").textContent = mode === "baru" ? "Baru, ketuk untuk Klasik" : "Klasik, ketuk untuk Baru";
+    item.querySelector("small").textContent = mode === "baru" ? "Pastel, ketuk untuk Klasik" : "Klasik, ketuk untuk Pastel";
   }
   item.addEventListener("click", function(){
     var next = root.getAttribute("data-ui") === "baru" ? "klasik" : "baru";
