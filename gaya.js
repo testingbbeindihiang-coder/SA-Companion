@@ -32,7 +32,7 @@ html[data-gaya=baru] #bnav button[aria-current=page]{background:#fff!important;c
 html[data-gaya=baru] .tombol-advisor:not(#x):not(#y){background-color:#c9bbfa!important;color:#15131f!important;border:0!important;box-shadow:none!important}
 html[data-gaya=baru] .tombol-advisor:not(#x) :is(b,small,span){color:#15131f!important}
 html[data-gaya=baru] img.kimg{background:transparent!important;padding:0}
-html[data-gaya=baru] #sa-footer{background:#f6f6f8!important;color:#4d4a5e!important}
+html[data-gaya=baru] #sa-footer:not(#x):not(#y){background:#c9bbfa!important;color:#2a2150!important;border-radius:24px 24px 0 0}
 html[data-gaya=baru] #sa-footer svg{display:none!important}
 html[data-gaya=baru] #bnav button{background-image:none!important}
 html[data-gaya=baru] #bnav button::before,html[data-gaya=baru] #bnav button::after{display:none!important}
