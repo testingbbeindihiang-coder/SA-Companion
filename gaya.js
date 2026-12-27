@@ -18,10 +18,10 @@ html[data-gaya=baru] .hero{background:#b9a7f7!important;color:#15131f!important;
 html[data-gaya=baru] .hero::after,html[data-gaya=baru] .hero::before{display:none!important}
 html[data-gaya=baru] .hero :is(h1,h2,p,.by){color:#15131f!important}
 html[data-gaya=baru] :is(.prod,.topik,.item,.mcard,#navSheet .pilih button,.mcard .pilih>*){border-radius:26px!important;border-color:transparent!important;box-shadow:none!important}
-html[data-gaya=baru] :is(.prod,.topik,#navSheet .pilih button,.mcard .p1,.mcard .p2,.mcard .p3){background:#ffc15c!important;color:#15131f!important}
-html[data-gaya=baru] :is(.prod:nth-child(2),.topik:nth-child(2),#navSheet .pilih button:nth-child(4n+2),.mcard .p2){background:#a9cdfb!important}
-html[data-gaya=baru] :is(.prod:nth-child(3),.topik:nth-child(3),#navSheet .pilih button:nth-child(4n+3),.mcard .p3){background:#fba6f4!important}
-html[data-gaya=baru] :is(.prod:nth-child(4),.topik:nth-child(4),#navSheet .pilih button:nth-child(4n)){background:#c9bbfa!important}
+html[data-gaya=baru] :is(.prod,.topik,#navSheet .pilih button,.mcard .p1,.mcard .p2,.mcard .p3){background-color:#ffc15c!important;color:#15131f!important}
+html[data-gaya=baru] :is(.prod:nth-child(2),.topik:nth-child(2),#navSheet .pilih button:nth-child(4n+2),.mcard .p2){background-color:#a9cdfb!important}
+html[data-gaya=baru] :is(.prod:nth-child(3),.topik:nth-child(3),#navSheet .pilih button:nth-child(4n+3),.mcard .p3){background-color:#fba6f4!important}
+html[data-gaya=baru] :is(.prod:nth-child(4),.topik:nth-child(4),#navSheet .pilih button:nth-child(4n)){background-color:#c9bbfa!important}
 html[data-gaya=baru] :is(.prod,.topik,#navSheet .pilih button,.mcard .pilih>*) :is(b,small,span){color:#15131f!important}
 html[data-gaya=baru] .chip{border-radius:99px;background:#fff}
 html[data-gaya=baru] .chip[aria-pressed=true]{background:#15131f!important;color:#fff!important}
@@ -40,6 +40,7 @@ html[data-gaya=baru] #bnav:not(#x),html[data-gaya=baru] .sa-menu:not(#x){backgro
 html[data-gaya=baru] #bnav .bar:not(#x){background:#14121f!important}
 html[data-gaya=baru] #bnav .bar::before,html[data-gaya=baru] #bnav .bar::after{display:none!important}
 html[data-gaya=baru] #bnav .bar *:not(button):not(svg):not(svg *){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html[data-gaya=baru] :is(.prod,.topik):not(.p1):not([data-k=instalasi]){background-image:none!important}
 #bnav svg.ikon-baru{width:24px;height:24px;fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`;
   var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 
@@ -100,6 +101,14 @@ html[data-gaya=baru] #bnav .bar *:not(button):not(svg):not(svg *){background:tra
       x.putImageData(d,0,0);img.src=c.toDataURL("image/png");
     }catch(e){}
   }
+  /* pakai ulang gambar VAS dan Kulkas yang ada di tampilan.js */
+  function pinjam(el,teks){
+    if(el.matches("#produk .p1")) return "";
+    var asal=/^\s*vas\b/i.test(teks)?"#materiBaru .vas":/^\s*kulkas\b/i.test(teks)?"#produk .p1":"";
+    var x=asal&&document.querySelector(asal); if(!x) return "";
+    var m=getComputedStyle(x).backgroundImage.match(/url\("?(data:[^")]+)/);
+    return m?m[1]:"";
+  }
   function pasang(){
     document.querySelectorAll("a,button").forEach(function(el){
       if(/^\W*product\s*advisor/i.test(el.textContent.trim())) el.classList.add("tombol-advisor");
@@ -110,8 +119,8 @@ html[data-gaya=baru] #bnav .bar *:not(button):not(svg):not(svg *){background:tra
     document.querySelectorAll(".prod,.topik,.chip,#navSheet .pilih button,.mcard a,.mcard button").forEach(function(el){
       var ic=el.querySelector("svg.ic"); if(!ic) return;
       var b=el.querySelector("b"), teks=(b||el).textContent;
-      var g=G.find(function(x){return x[0].test(teks)}); if(!g) return;
-      var i=document.createElement("img");i.className="kimg";i.alt="";i.src=g[1]+".webp";
+      var g=G.find(function(x){return x[0].test(teks)}), src=g?g[1]+".webp":pinjam(el,teks); if(!src) return;
+      var i=document.createElement("img");i.className="kimg";i.alt="";i.src=src;
       ic.replaceWith(i);
     });
     document.querySelectorAll("img.kimg").forEach(bersihkan);
