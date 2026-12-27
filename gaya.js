@@ -27,13 +27,17 @@ html[data-gaya=baru] #bnav .bar{background:#14121f!important;border-radius:99px!
 html[data-gaya=baru] #bnav button{color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
 html[data-gaya=baru] #bnav button:focus-visible{outline:2px solid #b9a7f7!important}
 html[data-gaya=baru] #bnav button[aria-current=page]{background:#fff!important;color:#14121f!important;border-radius:99px}
-html[data-gaya=baru] .tombol-advisor:not(#x):not(#y){background:#c9bbfa!important;color:#15131f!important;border:0!important;box-shadow:none!important}
+html[data-gaya=baru] .tombol-advisor:not(#x):not(#y){background-color:#c9bbfa!important;color:#15131f!important;border:0!important;box-shadow:none!important}
 html[data-gaya=baru] .tombol-advisor:not(#x) :is(b,small,span){color:#15131f!important}
 html[data-gaya=baru] img.kimg{background:transparent!important;padding:0}
 html[data-gaya=baru] #sa-footer{background:#f6f6f8!important;color:#4d4a5e!important}
 html[data-gaya=baru] #sa-footer svg{display:none!important}
 html[data-gaya=baru] #bnav button{background-image:none!important}
 html[data-gaya=baru] #bnav button::before,html[data-gaya=baru] #bnav button::after{display:none!important}
+html[data-gaya=baru] #bnav:not(#x),html[data-gaya=baru] .sa-menu:not(#x){background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-gaya=baru] #bnav .bar:not(#x){background:#14121f!important}
+html[data-gaya=baru] #bnav .bar::before,html[data-gaya=baru] #bnav .bar::after{display:none!important}
+html[data-gaya=baru] #bnav .bar *:not(button):not(svg):not(svg *){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 #bnav svg.ikon-baru{width:24px;height:24px;fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`;
   var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 
