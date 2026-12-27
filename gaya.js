@@ -24,11 +24,32 @@ html[data-gaya=baru] :is(.prod,.topik,#navSheet .pilih button,.mcard .pilih>*) :
 html[data-gaya=baru] .chip{border-radius:99px;background:#fff}
 html[data-gaya=baru] .chip[aria-pressed=true]{background:#15131f!important;color:#fff!important}
 html[data-gaya=baru] #bnav .bar{background:#14121f!important;border-radius:99px!important}
-html[data-gaya=baru] #bnav button{color:#fff!important}
-html[data-gaya=baru] #bnav button[aria-current=page]{background:#fff!important;color:#14121f!important;border-radius:99px}`;
+html[data-gaya=baru] #bnav button{color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+html[data-gaya=baru] #bnav button:focus-visible{outline:2px solid #b9a7f7!important}
+html[data-gaya=baru] #bnav button[aria-current=page]{background:#fff!important;color:#14121f!important;border-radius:99px}
+html[data-gaya=baru] .tombol-advisor{background:#14121f!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:99px!important}
+html[data-gaya=baru] .tombol-advisor :is(b,small,span){color:#fff!important}`;
   var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 
+  var warnaAsli=null;
+  function statusBar(){
+    var m=document.querySelector('meta[name="theme-color"]:not([media])');
+    if(!m){m=document.createElement("meta");m.name="theme-color";document.head.insertBefore(m,document.head.firstChild)}
+    if(warnaAsli===null) warnaAsli=m.getAttribute("content")||"";
+    var lain=document.querySelectorAll('meta[name="theme-color"][media]');
+    var baru=root.getAttribute("data-gaya")==="baru";
+    lain.forEach(function(x){
+      if(!x.dataset.asli) x.dataset.asli=x.content;
+      x.content=baru?"#b9a7f7":x.dataset.asli;
+    });
+    if(baru) m.setAttribute("content","#b9a7f7");
+    else if(warnaAsli) m.setAttribute("content",warnaAsli);
+    else m.removeAttribute("content");
+  }
   function pasang(){
+    document.querySelectorAll("a,button").forEach(function(el){
+      if(/^\W*product advisor\b/i.test(el.textContent.trim())) el.classList.add("tombol-advisor");
+    });
     document.querySelectorAll(".prod,.topik,.chip,#navSheet .pilih button,.mcard a,.mcard button").forEach(function(el){
       var ic=el.querySelector("svg.ic"); if(!ic) return;
       var b=el.querySelector("b"), teks=(b||el).textContent;
@@ -43,12 +64,12 @@ html[data-gaya=baru] #bnav button[aria-current=page]{background:#fff!important;c
     function label(){t.textContent="🎨 Gaya: "+(root.getAttribute("data-gaya")==="baru"?"Baru (ketuk untuk Klasik)":"Klasik (ketuk untuk Baru)")}
     t.onclick=function(){
       var n=root.getAttribute("data-gaya")==="baru"?"klasik":"baru";
-      root.setAttribute("data-gaya",n);try{localStorage.setItem(KUNCI,n)}catch(e){} label();
+      root.setAttribute("data-gaya",n);try{localStorage.setItem(KUNCI,n)}catch(e){} label();statusBar();
     };
     label();menu.insertBefore(t,menu.firstChild);
   }
   function mulai(){
-    tombol();pasang();
+    statusBar();tombol();pasang();
     new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mulai); else mulai();
