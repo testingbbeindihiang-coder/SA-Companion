@@ -7,6 +7,18 @@
 <script>
 try{var _t=localStorage.getItem("sa_tema");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}
 </script>
+<style>html.sa-tunggu{background:#f6f6f8}html.sa-tunggu body{visibility:hidden}</style>
+<script>
+/* Tema pastel: tahan tampilan sampai tema siap, supaya warna klasik tidak berkedip */
+(function(){
+  var r=document.documentElement;
+  try{if(localStorage.getItem("sa_tampilan")!=="baru")return;}catch(e){return;}
+  r.classList.add("sa-tunggu");
+  function buka(){r.classList.remove("sa-tunggu");}
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(buka,60);});
+  setTimeout(buka,3000);
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <script>
 /* Tangkap tawaran instal sedini mungkin supaya tidak terlewat */
@@ -334,6 +346,7 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     <span class="dot"></span>
   </button>
+  <button type="button" class="menubtn" id="homeBack" aria-label="Kembali ke beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="brand">
     <div class="logo"><img src="IMG_7290.jpeg" alt="Blibli Elektronik"></div>
     <div>
@@ -2198,5 +2211,25 @@ html.kunci #navSheet .mcard,html.kunci #advisorModal .mcard,html.kunci #pilihMod
 
 <script src="tampilan.js"></script>
 <script src="gaya.js?v=4"></script>
+<style>
+/* Tombol kembali saat mencari atau memfilter */
+header.hero #homeBack{left:14px!important;right:auto!important}
+body.home #homeBack{display:none!important}
+body:not(.home) header.hero .brand{padding-left:52px!important}
+html[data-gaya=baru] body:not(.home) header.hero .brand{padding-right:52px!important}
+</style>
+<script>
+/* Tombol ‹ : dari halaman detail ke daftar, dari daftar ke beranda */
+document.getElementById("homeBack").addEventListener("click", function(){
+  if (typeof inDetail !== "undefined" && inDetail){ history.back(); return; }
+  var q = document.getElementById("q");
+  q.value = "";
+  q.dispatchEvent(new Event("input", { bubbles: true }));
+  var c = document.querySelector('.chip[aria-pressed="true"]');
+  if (c) c.click();
+  q.blur();
+  window.scrollTo(0, 0);
+});
+</script>
 </body>
 </html>
