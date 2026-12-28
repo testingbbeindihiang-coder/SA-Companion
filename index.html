@@ -2210,13 +2210,16 @@ html.kunci #navSheet .mcard,html.kunci #advisorModal .mcard,html.kunci #pilihMod
 </style>
 
 <script src="tampilan.js"></script>
-<script src="gaya.js?v=4"></script>
+<script src="gaya.js?v=5"></script>
 <style>
 /* Tombol kembali saat mencari atau memfilter */
 header.hero #homeBack{left:14px!important;right:auto!important}
 body.home #homeBack{display:none!important}
 body:not(.home) header.hero .brand{padding-left:52px!important}
 html[data-gaya=baru] body:not(.home) header.hero .brand{padding-right:52px!important}
+/* Header terlipat: tombol kembali sebaris dengan pencarian */
+html[data-gaya=baru] body:not(.home) header.hero.ciut .brand{padding:0!important}
+html[data-gaya=baru] body:not(.home) header.hero.ciut .search{margin-left:52px!important}
 </style>
 <script>
 /* Tombol ‹ : dari halaman detail ke daftar, dari daftar ke beranda */

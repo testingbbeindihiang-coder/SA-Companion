@@ -25,7 +25,7 @@ html[data-gaya=baru] :is(.prod:nth-child(3),.topik:nth-child(3),#navSheet .pilih
 html[data-gaya=baru] :is(.prod:nth-child(4),.topik:nth-child(4),#navSheet .pilih button:nth-child(4n)){background-color:#c9bbfa!important}
 html[data-gaya=baru] :is(.prod,.topik,#navSheet .pilih button,.mcard .pilih>*) :is(b,small,span){color:#15131f!important}
 html[data-gaya=baru] .chip{border-radius:99px;background:#fff}
-html[data-gaya=baru] .chip[aria-pressed=true]{background:#15131f!important;color:#fff!important}
+html[data-gaya=baru] .chip[aria-pressed=true]{background:#b9a7f7!important;color:#15131f!important;box-shadow:none!important;font-weight:700}
 html[data-gaya=baru] #bnav .bar{background:#14121f!important;border-radius:99px!important}
 html[data-gaya=baru] #bnav button{color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
 html[data-gaya=baru] #bnav button:focus-visible{outline:2px solid #b9a7f7!important}
@@ -312,7 +312,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   var root = document.documentElement;
   var hero = document.querySelector("header.hero");
   if (!hero) return;
-  var P = "html[data-gaya=baru] body.home header.hero.ciut";
+  var P = "html[data-gaya=baru] header.hero.ciut";
   var st = document.createElement("style");
   st.textContent =
     P + "{display:flex!important;flex-direction:column;box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:12px!important;border-radius:0 0 24px 24px}" +
@@ -350,7 +350,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   }
 
   function atur(){
-    var aktif = root.getAttribute("data-gaya") === "baru" && document.body.classList.contains("home");
+    var aktif = root.getAttribute("data-gaya") === "baru";
     var ciut = hero.classList.contains("ciut");
     if (!ciut && aktif && window.scrollY > 40) ubah(true);
     else if (ciut && (!aktif || window.scrollY <= 10)) ubah(false);
