@@ -288,7 +288,12 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       function ukur(){root.style.setProperty("--sa-kaki",f.offsetHeight+"px")}
       ukur(); new ResizeObserver(ukur).observe(f);
     },250);
-    new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
+    /* gabungkan banyak perubahan DOM menjadi satu kali proses per frame, supaya tidak berat */
+    var antre=false;
+    new MutationObserver(function(){
+      if(antre) return; antre=true;
+      requestAnimationFrame(function(){antre=false;pasang();});
+    }).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mulai); else mulai();
 })();
