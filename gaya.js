@@ -204,6 +204,38 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
     ikonMenu();
     kartuMateri();
   }
+  /* header halaman alat & advisor (Pastel): tombol back menyatu satu baris dengan judul + gambar di kanan */
+  function headerPastel(){
+    var B="html[data-gaya=baru] ",T=B+":is(#comparePage .cp-back,#cic #cicTutup,header.hero .back):not(#x):not(#y)";
+    var G2=B+":is(#comparePage .cp-head .cp-wrap,#cic .hero .w)";
+    var st=document.createElement("style");
+    st.textContent=
+      T+"{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.55)!important;color:#15131f!important;box-shadow:none!important;display:grid!important;place-items:center;backdrop-filter:none}"+
+      B+":is(#comparePage .cp-back,#cic #cicTutup){font-size:0!important}"+
+      B+":is(#comparePage .cp-back,#cic #cicTutup)>*{display:none!important}"+
+      B+":is(#comparePage .cp-back,#cic #cicTutup)::before{content:'';width:20px;height:20px;background:#15131f;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 5l-7 7 7 7%27/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 5l-7 7 7 7%27/%3E%3C/svg%3E\") center/contain no-repeat}"+
+      G2+"{display:grid!important;grid-template-columns:40px 1fr 76px;column-gap:12px;align-items:center;height:auto!important;width:100%}"+
+      G2+" h2{grid-column:2;grid-row:1;margin:0!important;transform:none!important;width:auto!important;font-size:1.3rem!important;line-height:1.25;color:#15131f!important}"+
+      G2+">button{grid-column:1;grid-row:1}"+
+      B+"#comparePage .cp-sub{grid-column:2;grid-row:2;opacity:1!important;margin:4px 0 0!important;font-size:.8rem;line-height:1.4;color:#3d3466!important}"+
+      B+"#comparePage .cp-head:not(#x){padding-top:calc(14px + env(safe-area-inset-top,0px))!important;padding-bottom:18px!important}"+
+      B+"#cic .hero:not(#x){padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:18px}"+
+      B+".hd-ik{width:76px;height:76px;object-fit:contain;pointer-events:none}"+
+      G2+">.hd-ik{grid-column:3;grid-row:1/span 2}"+
+      B+"header.hero .back{left:14px!important;right:auto!important}"+
+      B+"header.hero .brand{position:relative;padding:0 84px 0 52px;align-items:flex-start;min-height:76px}"+
+      B+"header.hero .logo{display:none}"+
+      B+"header.hero .brand>.hd-ik{position:absolute;right:0;top:0}";
+    document.head.appendChild(st);
+    function pasangGbr(induk,src){
+      if(!induk||induk.querySelector(".hd-ik")) return;
+      var i=document.createElement("img");i.className="hd-ik";i.alt="";i.src=src;induk.appendChild(i);bersihkan(i);
+    }
+    pasangGbr(document.querySelector("#comparePage .cp-head .cp-wrap"),"k-banding.webp");
+    pasangGbr(document.querySelector("#cic .hero .w"),"k-cicilan.webp");
+    var adv=location.pathname.match(/advisor-(ac|tv)/);
+    if(adv) pasangGbr(document.querySelector("header.hero .brand"),"k-"+adv[1]+".webp");
+  }
   function mulai(){
     var kini=root.getAttribute("data-ui")||mode;
     root.setAttribute("data-gaya",kini);
@@ -212,7 +244,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       if(root.getAttribute("data-ui")!==kini) location.reload();
     }).observe(root,{attributes:true,attributeFilter:["data-ui"]});
     if(kini!=="baru") return;
-    statusBar();pasang();
+    statusBar();pasang();headerPastel();
     /* halaman menu harus menempel ke footer, agar Beranda tidak mengintip */
     var cek=setInterval(function(){
       var f=document.getElementById("sa-footer"); if(!f) return;
