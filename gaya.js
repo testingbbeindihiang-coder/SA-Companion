@@ -256,3 +256,34 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mulai); else mulai();
 })();
+
+/* Pastel: kutipan harian naik ke header, di bawah "Dibuat oleh". Klasik tidak berubah. */
+(function(){
+  var root = document.documentElement;
+  var q = document.getElementById("kataHariIni");
+  var hero = document.querySelector("header.hero");
+  if (!q || !hero) return;
+  var kotak = q.closest(".motivasi");
+  var cari = hero.querySelector(".search");
+  if (!kotak || !cari) return;
+  var asal = document.createComment("tempat kutipan");
+  kotak.parentNode.insertBefore(asal, kotak);
+
+  var st = document.createElement("style");
+  st.textContent =
+    "header.hero>.motivasi{margin:2px 0 10px!important;padding:0 16px!important;min-height:0!important;text-align:center;background:none!important;border:0!important;box-shadow:none!important}" +
+    "header.hero>.motivasi small{display:none!important}" +
+    "header.hero>.motivasi #kataHariIni{margin:0;font-size:.85rem;line-height:1.35;font-style:italic;color:#15131f!important}" +
+    "header.hero>.motivasi #kataHariIni::before{content:'\\201C'}" +
+    "header.hero>.motivasi #kataHariIni::after{content:'\\201D'}" +
+    "body:not(.home) header.hero>.motivasi{display:none!important}";
+  document.head.appendChild(st);
+
+  function atur(){
+    var pastel = root.getAttribute("data-gaya") === "baru";
+    if (pastel && kotak.parentNode !== hero) hero.insertBefore(kotak, cari);
+    else if (!pastel && kotak.parentNode === hero) asal.parentNode.insertBefore(kotak, asal.nextSibling);
+  }
+  atur();
+  new MutationObserver(atur).observe(root, { attributes: true, attributeFilter: ["data-gaya"] });
+})();
