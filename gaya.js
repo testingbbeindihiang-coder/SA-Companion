@@ -296,3 +296,45 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
     "html[data-gaya=baru] body.home header.hero>.motivasi{margin-top:0!important;padding-top:0!important}";
   document.head.appendChild(st);
 })();
+
+/* Pastel: footer dipendekkan supaya materi terlihat lebih luas. */
+(function(){
+  var st = document.createElement("style");
+  st.textContent =
+    "html[data-gaya=baru] #bnav:not(#x):not(#y){padding-bottom:0!important}" +
+    "html[data-gaya=baru] #bnav .bar:not(#x):not(#y){padding:4px!important}" +
+    "html[data-gaya=baru] #bnav button:not(#x):not(#y){height:46px!important;min-height:0!important}";
+  document.head.appendChild(st);
+})();
+
+/* Pastel beranda: header mengecil saat di-scroll, tersisa pencarian dan tombol menu. */
+(function(){
+  var root = document.documentElement;
+  var hero = document.querySelector("header.hero");
+  if (!hero) return;
+  var P = "html[data-gaya=baru] body.home header.hero.ciut";
+  var st = document.createElement("style");
+  st.textContent =
+    P + "{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:12px!important;border-radius:0 0 24px 24px}" +
+    P + " .brand," + P + ">.motivasi{display:none!important}" +
+    P + " .search{margin-right:52px!important}" +
+    P + " .menubtn{top:calc(16px + env(safe-area-inset-top,0px))!important}";
+  document.head.appendChild(st);
+
+  function atur(){
+    var aktif = root.getAttribute("data-gaya") === "baru" && document.body.classList.contains("home");
+    var ciut = hero.classList.contains("ciut");
+    if (!ciut && aktif && window.scrollY > 40) {
+      var penuh = hero.offsetHeight;
+      hero.classList.add("ciut");
+      /* ruang pengganti, supaya isi halaman tidak melompat atau berkedip */
+      hero.style.marginBottom = (penuh - hero.offsetHeight) + "px";
+    } else if (ciut && (!aktif || window.scrollY <= 10)) {
+      hero.classList.remove("ciut");
+      hero.style.marginBottom = "";
+    }
+  }
+  addEventListener("scroll", atur, { passive: true });
+  new MutationObserver(atur).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(atur).observe(root, { attributes: true, attributeFilter: ["data-gaya"] });
+})();
