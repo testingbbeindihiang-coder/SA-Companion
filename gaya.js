@@ -8,7 +8,7 @@
   var G=[[/cicilan/i,"k-cicilan"],[/banding/i,"k-banding"],[/^\s*ac\b/i,"k-ac"],[/klaim|blibli ?care/i,"k-care"],
     [/pengiriman/i,"k-kirim"],[/trade/i,"k-tradein"],[/mesin cuci/i,"k-cuci"],[/^\s*tv\b/i,"k-tv"],
     [/spesifikasi/i,"IMG_7968"],[/teknologi/i,"IMG_7969"],[/psikologi|tips/i,"IMG_7967"],
-    [/produk lain/i,"k-lain"]];
+    [/produk lain/i,"k-lain"],[/keberatan/i,"k-keberatan"]];
   var css=`
 .kimg{width:64px;height:64px;flex:none;border-radius:18px;background:#fff;object-fit:contain;padding:2px}
 .prod:nth-child(1) .kimg{width:84px;height:84px}
@@ -97,6 +97,8 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
     if(img.dataset.bersih) return;
     if(!img.complete||!img.naturalWidth){img.addEventListener("load",function(){bersihkan(img)},{once:true});return}
     img.dataset.bersih="1";
+    var kunci="sa_img:"+img.getAttribute("src");
+    try{var simpan=sessionStorage.getItem(kunci);if(simpan){img.src=simpan;return}}catch(e){}
     try{
       var w=img.naturalWidth,h=img.naturalHeight,sk=Math.min(1,320/Math.max(w,h));
       w=Math.round(w*sk);h=Math.round(h*sk);
@@ -114,6 +116,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
         if(kx>0)tambah(n-1); if(kx<w-1)tambah(n+1); if(n>=w)tambah(n-w); if(n<w*(h-1))tambah(n+w);
       }
       x.putImageData(d,0,0);img.src=c.toDataURL("image/png");
+      try{sessionStorage.setItem(kunci,img.src)}catch(e){}
     }catch(e){}
   }
   /* pakai ulang gambar VAS dan Kulkas yang ada di tampilan.js */
@@ -420,4 +423,9 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   /* capture: ikut menangkap scroll di dalam halaman Bandingkan dan Cicilan */
   document.addEventListener("scroll", atur, { capture: true, passive: true });
   document.addEventListener("click", function(){ setTimeout(atur, 60); });
+})();
+
+/* Muat semua ikon lebih awal supaya langsung muncul saat pindah halaman. */
+(function(){
+  window.SA_IKON=["IMG_7967.webp","IMG_7968.webp","IMG_7969.webp","k-ac.webp","k-airfryer.webp","k-antena.webp","k-banding.webp","k-care.webp","k-cicilan.webp","k-cooler.webp","k-cuci.webp","k-dispenser.webp","k-heater.webp","k-keberatan.webp","k-kipas.webp","k-kirim.webp","k-kompor.webp","k-lain.webp","k-laptop.webp","k-microwave.webp","k-oven.webp","k-purifier.webp","k-tradein.webp","k-tv.webp"].map(function(n){var i=new Image();i.src=n;return i});
 })();
