@@ -7,7 +7,8 @@
   root.setAttribute("data-gaya",mode);
   var G=[[/cicilan/i,"k-cicilan"],[/banding/i,"k-banding"],[/^\s*ac\b/i,"k-ac"],[/klaim|blibli ?care/i,"k-care"],
     [/pengiriman/i,"k-kirim"],[/trade/i,"k-tradein"],[/mesin cuci/i,"k-cuci"],[/^\s*tv\b/i,"k-tv"],
-    [/spesifikasi/i,"IMG_7968"],[/teknologi/i,"IMG_7969"],[/psikologi|tips/i,"IMG_7967"]];
+    [/spesifikasi/i,"IMG_7968"],[/teknologi/i,"IMG_7969"],[/psikologi|tips/i,"IMG_7967"],
+    [/produk lain/i,"k-lain"]];
   var css=`
 .kimg{width:64px;height:64px;flex:none;border-radius:18px;background:#fff;object-fit:contain;padding:2px}
 .prod:nth-child(1) .kimg{width:84px;height:84px}
@@ -137,7 +138,10 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
     "air purifier":'<rect x="6" y="2" width="12" height="20" rx="4"/><circle cx="12" cy="15" r="3.500"/><path d="M9 6h6"/>',
     lain:'<rect x="4" y="4" width="16" height="16" rx="5"/><path fill="none" d="M13 7l-4 6h3l-1 4 4-6h-3z"/>'};
   var WARNA={"water heater":"#ffc15c",ac:"#a9cdfb",tv:"#c9bbfa","mesin cuci":"#b8ecc9",kulkas:"#fba6f4",dispenser:"#a9cdfb",laptop:"#c9bbfa",oven:"#ffc15c","kompor gas":"#ffb3a7",airfryer:"#b8ecc9",microwave:"#fba6f4","air cooler":"#a8e6ef",antena:"#ffe08a","kipas angin":"#b8ecc9","air purifier":"#a9cdfb"};
-  var GBR={ac:"k-ac.webp",tv:"k-tv.webp","mesin cuci":"k-cuci.webp"};
+  var GBR={ac:"k-ac.webp",tv:"k-tv.webp","mesin cuci":"k-cuci.webp",
+    antena:"k-antena.webp","air cooler":"k-cooler.webp","kipas angin":"k-kipas.webp","air purifier":"k-purifier.webp",lain:"k-lain.webp",
+    "water heater":"k-heater.webp",dispenser:"k-dispenser.webp",laptop:"k-laptop.webp",oven:"k-oven.webp",
+    "kompor gas":"k-kompor.webp",airfryer:"k-airfryer.webp",microwave:"k-microwave.webp"};
   function kartuMateri(){
     var data=typeof lastData!=="undefined"&&lastData||[];
     document.querySelectorAll("#results .item.ringkas").forEach(function(el,i){
@@ -147,7 +151,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       var nama=(x.category||x.pillar||el.dataset.p||"").trim(), k=nama.toLowerCase();
       el.style.setProperty("--kp",WARNA[k]||"#c9bbfa");
       if(m) m.textContent=nama.toLowerCase()==="ac"?"AC":nama;
-      var src=GBR[k];
+      var src=GBR[k]||(IK[k]?"":GBR.lain);
       if(k==="kulkas"){var a=document.querySelector("#produk .p1"),u=a&&getComputedStyle(a).backgroundImage.match(/url\("?(data:[^")]+)/);src=u&&u[1]}
       var g=document.createElement("img"); g.className="kimg kp-ik"; g.alt="";
       g.src=src||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#fff" stroke="#15131f" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round">'+(IK[k]||IK.lain)+'</svg>');
