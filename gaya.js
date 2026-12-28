@@ -307,7 +307,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   document.head.appendChild(st);
 })();
 
-/* Pastel beranda: header mengecil saat di-scroll, tersisa pencarian dan tombol menu. */
+/* Pastel beranda: header mengecil dengan halus saat di-scroll. Pencarian, menu, dan kredit tetap ada. */
 (function(){
   var root = document.documentElement;
   var hero = document.querySelector("header.hero");
@@ -315,24 +315,45 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   var P = "html[data-gaya=baru] body.home header.hero.ciut";
   var st = document.createElement("style");
   st.textContent =
-    P + "{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:12px!important;border-radius:0 0 24px 24px}" +
-    P + " .brand," + P + ">.motivasi{display:none!important}" +
-    P + " .search{margin-right:52px!important}" +
-    P + " .menubtn{top:calc(16px + env(safe-area-inset-top,0px))!important}";
+    P + "{display:flex!important;flex-direction:column;box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:12px!important;border-radius:0 0 24px 24px}" +
+    P + " .search{order:2;margin-right:52px!important}" +
+    P + " .brand{order:1;display:flex!important;justify-content:center!important;min-height:0!important;margin:0 52px 6px 0!important;padding:0!important;text-align:center}" +
+    P + " .brand h1," + P + " .brand p," + P + " .brand .logo," + P + ">.motivasi{display:none!important}" +
+    P + " .brand .by{margin:0!important;padding:0!important}" +
+    P + " .menubtn{top:calc(38px + env(safe-area-inset-top,0px))!important}";
   document.head.appendChild(st);
+
+  var halus = { duration: 320, easing: "cubic-bezier(.22,.8,.24,1)" };
+  var gerak = [];
+  var tenang = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function ubah(mauCiut){
+    var awal = hero.offsetHeight;
+    var jarakAwal = parseFloat(getComputedStyle(hero).marginBottom) || 0;
+    gerak.forEach(function(a){ a.cancel(); });
+    gerak = [];
+    var total = awal + jarakAwal;
+    hero.classList.toggle("ciut", mauCiut);
+    hero.style.marginBottom = "";
+    var akhir = hero.offsetHeight;
+    /* tinggi + jarak selalu tetap, jadi isi halaman tidak melompat */
+    var jarakAkhir = mauCiut ? Math.max(0, total - akhir) : 0;
+    if (mauCiut) hero.style.marginBottom = jarakAkhir + "px";
+    if (!hero.animate || tenang.matches) return;
+    gerak.push(hero.animate([
+      { height: awal + "px", marginBottom: jarakAwal + "px", boxSizing: "border-box" },
+      { height: akhir + "px", marginBottom: jarakAkhir + "px", boxSizing: "border-box" }
+    ], halus));
+    hero.querySelectorAll(".brand, .search, .motivasi").forEach(function(el){
+      gerak.push(el.animate([{ opacity: .15 }, { opacity: 1 }], halus));
+    });
+  }
 
   function atur(){
     var aktif = root.getAttribute("data-gaya") === "baru" && document.body.classList.contains("home");
     var ciut = hero.classList.contains("ciut");
-    if (!ciut && aktif && window.scrollY > 40) {
-      var penuh = hero.offsetHeight;
-      hero.classList.add("ciut");
-      /* ruang pengganti, supaya isi halaman tidak melompat atau berkedip */
-      hero.style.marginBottom = (penuh - hero.offsetHeight) + "px";
-    } else if (ciut && (!aktif || window.scrollY <= 10)) {
-      hero.classList.remove("ciut");
-      hero.style.marginBottom = "";
-    }
+    if (!ciut && aktif && window.scrollY > 40) ubah(true);
+    else if (ciut && (!aktif || window.scrollY <= 10)) ubah(false);
   }
   addEventListener("scroll", atur, { passive: true });
   new MutationObserver(atur).observe(document.body, { attributes: true, attributeFilter: ["class"] });
