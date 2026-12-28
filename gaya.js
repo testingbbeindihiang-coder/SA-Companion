@@ -228,6 +228,11 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       B+"header.hero .back{left:14px!important;right:auto!important}"+
       B+"header.hero .brand{position:relative;padding:0 84px 0 52px;align-items:flex-start;min-height:76px}"+
       B+"header.hero .logo{display:none}"+
+      /* tombol back harus di atas judul supaya bisa diketuk */
+      B+"header.hero .back{z-index:5}"+
+      /* saat header terlipat, tombol sejajar dengan judul */
+      B+"header.hero.lipat .brand:not(#x):not(#y):not(#z){align-items:center!important;margin-bottom:8px!important}"+
+      B+"header.hero.lipat .back:not(#x):not(#y){top:calc(8px + env(safe-area-inset-top,0px))!important}"+
       B+"header.hero .brand>.hd-ik{position:absolute;right:0;top:0}";
     document.head.appendChild(st);
     function pasangGbr(induk,src){
