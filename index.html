@@ -2212,6 +2212,23 @@ html.kunci #navSheet .mcard,html.kunci #advisorModal .mcard,html.kunci #pilihMod
 <script src="tampilan.js"></script>
 <script src="gaya.js?v=5"></script>
 <script>
+/* Klasik desktop: isi satu kolom di tengah. HP dan Pastel tidak berubah. */
+(function(){
+  var P = "html[data-gaya=klasik] ";
+  var S = "padding-left:max(16px,calc(50% - 280px))!important;padding-right:max(16px,calc(50% - 280px))!important";
+  var st = document.createElement("style");
+  st.textContent =
+    "@media (min-width:900px){" +
+    P + "header.hero:not(#x)," + P + ".filters:not(#x){" + S + "}" +
+    P + "main:not(#x){width:100%!important;max-width:592px!important;margin-left:auto!important;margin-right:auto!important}" +
+    P + ":is(#pilihModal,#advisorModal,#navSheet):not(#x) .mcard{max-width:none!important;width:100%!important;" + S + "}" +
+    P + "#advisorModal:not(#x) .pilih{grid-template-columns:repeat(3,minmax(0,1fr))!important}" +
+    P + "#advisorModal:not(#x) .pilih button{grid-column:auto!important;flex-direction:column!important;align-items:flex-start!important}" +
+    "}";
+  document.head.appendChild(st);
+})();
+</script>
+<script>
 /* Pastel desktop: isi satu kolom di tengah. HP dan Klasik tidak berubah. */
 (function(){
   var P = "html[data-gaya=baru] ";
