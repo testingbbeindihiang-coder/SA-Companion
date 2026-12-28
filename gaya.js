@@ -142,6 +142,10 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
     antena:"k-antena.webp","air cooler":"k-cooler.webp","kipas angin":"k-kipas.webp","air purifier":"k-purifier.webp",lain:"k-lain.webp",
     "water heater":"k-heater.webp",dispenser:"k-dispenser.webp",laptop:"k-laptop.webp",oven:"k-oven.webp",
     "kompor gas":"k-kompor.webp",airfryer:"k-airfryer.webp",microwave:"k-microwave.webp"};
+  /* cari nama produk di dalam nama kategori, mis. "Teknologi Dan Fitur TV" -> "tv" */
+  function jenis(k){
+    return Object.keys(WARNA).find(function(n){return new RegExp("\\b"+n+"\\b").test(k)})||k;
+  }
   function kartuMateri(){
     var data=typeof lastData!=="undefined"&&lastData||[];
     document.querySelectorAll("#results .item.ringkas").forEach(function(el,i){
@@ -150,11 +154,13 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       var x=data.find(function(d){return h&&d.title===h.textContent})||data[i]||{};
       var nama=(x.category||x.pillar||el.dataset.p||"").trim(), k=nama.toLowerCase();
       el.style.setProperty("--kp",WARNA[k]||"#c9bbfa");
+      var j=jenis(k);
       if(m) m.textContent=nama.toLowerCase()==="ac"?"AC":nama;
-      var src=GBR[k]||(IK[k]?"":GBR.lain);
-      if(k==="kulkas"){var a=document.querySelector("#produk .p1"),u=a&&getComputedStyle(a).backgroundImage.match(/url\("?(data:[^")]+)/);src=u&&u[1]}
+      var src=GBR[j]||(IK[j]?"":GBR.lain);
+      if(/banding/.test(k)&&j===k) src="k-banding.webp";
+      if(j==="kulkas"){var a=document.querySelector("#produk .p1"),u=a&&getComputedStyle(a).backgroundImage.match(/url\("?(data:[^")]+)/);src=u&&u[1]}
       var g=document.createElement("img"); g.className="kimg kp-ik"; g.alt="";
-      g.src=src||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#fff" stroke="#15131f" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round">'+(IK[k]||IK.lain)+'</svg>');
+      g.src=src||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#fff" stroke="#15131f" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round">'+(IK[j]||IK.lain)+'</svg>');
       if(h) el.insertBefore(g,h);
       if(x.pillar==="Spesifikasi"&&p){
         var c=(x.content||"").replace(/\*\*/g,"");
