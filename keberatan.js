@@ -13,25 +13,40 @@
     ["Saya cuma lihat-lihat", "Lagi cari untuk kebutuhan apa, Kak?", "Silakan, Kak. Saya ada di dekat sini kalau mau dibantu membandingkan.", "Beri ruang. Dekati lagi saat pelanggan berhenti lama di satu produk."]
   ];
   var st = document.createElement("style");
+  var K = "html[data-gaya=klasik] #kbr ", P = "html[data-gaya=baru] #kbr ";
   st.textContent =
-    "#kbr{position:fixed;inset:0;z-index:80;overflow-y:auto;background:var(--bg);color:var(--text);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,calc(50% - 280px)) 32px}" +
-    "#kbr h2{margin:14px 0 4px;font-size:1.5rem}#kbr>p{margin:0 0 14px;color:var(--sub);font-size:.9rem}" +
-    "#kbr .balik{border:0;border-radius:99px;padding:10px 16px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}" +
+    "#kbr{position:fixed;inset:0;z-index:80;overflow-y:auto;background:var(--bg);color:var(--text)}" +
+    "#kbr .isi,#kbr .w{max-width:560px;margin:0 auto}#kbr .isi{padding:14px 16px 32px}" +
+    "#kbr .hero h2{margin:0;font-size:1.5rem;line-height:1.25}#kbr .hero p{margin:4px 0 0;font-size:.85rem}" +
+    "#kbr .balik{border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:10px 16px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:650;cursor:pointer}" +
+    "#kbr .hd-ik{width:76px;height:76px;object-fit:contain}" +
+    K + ".hero{padding-bottom:58px}" + K + ".judul{margin-top:18px}" + K + ".hd-ik{position:absolute;right:0;top:0}" + K + ".w{position:relative}" +
+    P + ".hero{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px}" +
+    P + ".w{display:grid;grid-template-columns:40px 1fr 76px;column-gap:12px;align-items:center}" +
+    P + ".balik{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55);color:#15131f;font-size:0}" +
+    P + ".balik::before{content:'\\2039';font-size:26px;line-height:1}" +
+    P + ".judul h2{font-size:1.3rem}" + P + ".judul p{color:#3d3466}" +
     "#kbr details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}" +
     "#kbr summary{font-weight:700;cursor:pointer}#kbr details p{margin:10px 0 0;font-size:.93rem}";
   document.head.appendChild(st);
 
   var box;
-  function tutup(){ if (box){ box.remove(); box = null; } }
+  function tutup(){ if (box){ box.remove(); box = null; document.body.style.overflow = ""; } }
   window.bukaKeberatan = function(){
     tutup();
     box = document.createElement("div");
     box.id = "kbr";
-    box.innerHTML = '<button type="button" class="balik">&#8249; Kembali</button><h2>Jawaban Keberatan</h2><p>Dengarkan sampai selesai, tanyakan dulu, baru jawab.</p>' +
+    box.innerHTML = '<div class="hero"><div class="w"><button type="button" class="balik" aria-label="Kembali">&#8249; Kembali</button>' +
+      '<div class="judul"><h2>Jawaban Keberatan</h2><p>Tanyakan dulu, baru jawab.</p></div><img class="hd-ik" src="k-keberatan.webp" alt=""></div></div><div class="isi">' +
       D.map(function(d){
         return "<details><summary>" + d[0] + "</summary><p><b>Tanya dulu:</b> " + d[1] + "</p><p><b>Jawab:</b> " + d[2] + "</p><p><b>Ingat:</b> " + d[3] + "</p></details>";
-      }).join("");
-    box.querySelector(".balik").onclick = tutup;
+      }).join("") + "</div>";
+    box.querySelector(".balik").onclick = function(){
+      tutup();
+      var m = document.querySelector('button[data-n="alat"]');
+      if (m) m.click();
+    };
     document.body.appendChild(box);
+    document.body.style.overflow = "hidden";
   };
 })();
