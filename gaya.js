@@ -467,3 +467,91 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
 (function(){
   window.SA_IKON=["IMG_7967.webp","IMG_7968.webp","IMG_7969.webp","k-ac.webp","k-airfryer.webp","k-antena.webp","k-banding.webp","k-care.webp","k-cicilan.webp","k-cooler.webp","k-cuci.webp","k-dispenser.webp","k-heater.webp","k-keberatan.webp","k-kipas.webp","k-kirim.webp","k-kompor.webp","k-lain.webp","k-laptop.webp","k-microwave.webp","k-oven.webp","k-purifier.webp","k-tradein.webp","k-tv.webp"].map(function(n){var i=new Image();i.src=n;return i});
 })();
+
+/* Pastel: halaman Materi, Advisor, dan Alat lebih berisi. Klasik tidak berubah. */
+(function(){
+  var root=document.documentElement;
+  function mulai(){
+    if(root.getAttribute("data-gaya")!=="baru") return;
+    var nav=document.getElementById("navSheet"), adv=document.getElementById("advisorModal");
+    var B="html[data-gaya=baru] ";
+    var st=document.createElement("style");
+    st.textContent=
+      /* satu tombol kembali saja: yang di header */
+      B+"#navSheet .mrow:not(#x),"+B+"#advisorModal .mrow:not(#x){display:none!important}"+
+      "html[data-gaya=baru]:has(#navSheet:not([hidden]),#advisorModal:not([hidden])) body header.hero #homeBack{display:flex!important}"+
+      B+"#navSheet .pilih small{display:block;font-size:.72rem;font-weight:500;line-height:1.35}"+
+      B+".sa-ekstra{flex:none;margin-top:16px;color:#15131f}"+
+      B+".sa-ekstra h4{margin:0 0 8px;font-size:.95rem}"+
+      B+".sa-ekstra .daftar{background:#fff;border-radius:18px;padding:0 14px}"+
+      B+".sa-ekstra .daftar>*{display:block;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;border-bottom:1px solid #eeecf6;margin:0;padding:12px 0;font:inherit;font-size:.85rem;color:#15131f}"+
+      B+".sa-ekstra .daftar>:last-child{border-bottom:0}";
+    document.head.appendChild(st);
+
+    var KET=[[/spesifikasi/i,"Cari merk dan tipe"],[/teknologi/i,"Istilah jadi mudah"],[/psikologi|tips/i,"Cara membaca pelanggan"],
+      [/^vas/i,"Layanan tambahan"],[/care/i,"Perlindungan produk"],[/banding/i,"Lihat beda dua tipe"],
+      [/cicilan/i,"Hitung angsuran per bulan"],[/keberatan/i,"Balasan saat pelanggan ragu"]];
+    function baca(){try{return JSON.parse(localStorage.getItem("sa_terakhir"))||[]}catch(e){return []}}
+    /* catat materi yang dibuka */
+    document.addEventListener("click",function(e){
+      var k=e.target.closest&&e.target.closest("#results .item.ringkas"); if(!k) return;
+      var h=k.querySelector("h2"); if(!h) return;
+      var j=h.textContent, d=baca().filter(function(x){return x!==j}); d.unshift(j);
+      try{localStorage.setItem("sa_terakhir",JSON.stringify(d.slice(0,3)))}catch(x){}
+    },true);
+
+    function bagian(modal,judul,isi){
+      var m=modal.querySelector(".mcard"), lama=m.querySelector(".sa-ekstra");
+      if(lama) lama.remove();
+      if(!isi.length) return;
+      var s=document.createElement("div"); s.className="sa-ekstra";
+      var h=document.createElement("h4"); h.textContent=judul;
+      var d=document.createElement("div"); d.className="daftar";
+      isi.forEach(function(x){
+        var el=document.createElement(x[1]?"button":"div");
+        if(x[1]){el.type="button";el.onclick=x[1];}
+        el.textContent=x[0]; d.appendChild(el);
+      });
+      s.appendChild(h); s.appendChild(d); m.appendChild(s);
+    }
+    function isiNav(){
+      if(nav.hidden) return;
+      nav.querySelectorAll(".pilih button").forEach(function(b){
+        var t=b.querySelector("b"), sp=b.querySelector("span");
+        if(!t||!sp||sp.querySelector("small")) return;
+        var k=KET.find(function(x){return x[0].test(t.textContent)}); if(!k) return;
+        var s=document.createElement("small"); s.textContent=k[1]; sp.appendChild(s);
+      });
+      var judul=document.getElementById("navTitle").textContent;
+      if(judul==="Alat"){
+        bagian(nav,"Keberatan yang sering muncul",["Harganya mahal","Mau pikir-pikir dulu","Di toko lain atau online lebih murah"].map(function(n){
+          return [n,function(){
+            nav.hidden=true; window.bukaKeberatan();
+            document.querySelectorAll("#kbr details").forEach(function(d){
+              if(d.querySelector("summary").textContent===n){d.open=true;d.scrollIntoView({block:"center"});}
+            });
+          }];
+        }));
+      } else {
+        bagian(nav,"Terakhir dibuka",baca().map(function(n){
+          return [n,function(){
+            nav.hidden=true;
+            var q=document.getElementById("q"); q.value=n;
+            q.dispatchEvent(new Event("input",{bubbles:true}));
+          }];
+        }));
+      }
+    }
+    if(nav) new MutationObserver(isiNav).observe(nav,{attributes:true,attributeFilter:["hidden"]});
+    if(adv) new MutationObserver(function(){
+      if(!adv.hidden) bagian(adv,"Tanyakan ke pelanggan",[["Dipakai di ruangan mana?"],["Siapa saja yang akan memakai?"],["Kisaran budget berapa?"]]);
+    }).observe(adv,{attributes:true,attributeFilter:["hidden"]});
+
+    /* tombol kembali di header ikut menutup halaman menu */
+    document.getElementById("homeBack").addEventListener("click",function(){
+      if(nav&&!nav.hidden) document.getElementById("navTutup").click();
+      if(adv&&!adv.hidden) document.getElementById("advisorBatal").click();
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){setTimeout(mulai,0)}); else setTimeout(mulai,0);
+})();
