@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B5BD3">
 <script>try{var t=localStorage.getItem("sa_tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>/* Pastel: tahan tampilan sampai tema terpasang, supaya Klasik tidak berkedip */
+(function(){try{if(localStorage.getItem("sa_tampilan")!=="baru")return}catch(e){return}
+var d=document.documentElement;d.setAttribute("data-gaya","baru");d.classList.add("sa-tunggu");
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#b9a7f7";
+var s=document.createElement("style");s.textContent="html.sa-tunggu{background:#f6f6f8!important}html.sa-tunggu body{visibility:hidden!important}";document.head.appendChild(s);
+function buka(){d.classList.remove("sa-tunggu")}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(buka,0)});setTimeout(buka,2500)})();</script>
 <title>Product Advisor TV | SA Companion</title>
 <style>
 :root{--bg:#f4f7fb;--card:#fff;--text:#0b1220;--sub:#5a6781;--line:#e1e9f3;--accent:#0777b8;--accent2:#00a6e6;--field:rgba(255,255,255,.94);--fieldline:rgba(255,255,255,.7);--tint:rgba(7,119,184,.10);--hero:linear-gradient(160deg,#0095DA 0%,#2aa8e6 55%,#7cc8f0 100%);--shadow:0 1px 2px rgba(15,35,70,.05),0 12px 28px -14px rgba(15,35,70,.22);--t1:#0f766e;--t2:#6d28d9;--t3:#c2410c;--t4:#b45309;--ease:cubic-bezier(.22,1,.36,1)}
