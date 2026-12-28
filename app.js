@@ -557,3 +557,33 @@ search();
 var _c = document.createElement("script"); _c.src = "camera.js"; document.body.append(_c);
 var _k = document.createElement("script"); _k.src = "kategori.js?v=6"; document.body.append(_k);
 var _f = document.createElement("script"); _f.src = "foto.js"; document.body.append(_f);
+
+/* iOS: kartu materi langsung terbuka dengan satu ketukan.
+   Ketukan dibaca sendiri dari sentuhan, tidak menunggu "click" dari Safari. */
+(function(){
+  let mulai = null, geserTerakhir = 0;
+  document.addEventListener("scroll", function(){ geserTerakhir = Date.now(); }, { capture: true, passive: true });
+
+  $res.addEventListener("touchstart", function(e){
+    mulai = null;
+    const kartu = e.target.closest(".item.ringkas");
+    /* sentuhan untuk menghentikan guliran tidak dianggap ketukan */
+    if (!kartu || e.touches.length > 1 || Date.now() - geserTerakhir < 100) return;
+    const t = e.touches[0];
+    mulai = { kartu: kartu, x: t.clientX, y: t.clientY, waktu: Date.now() };
+  }, { passive: true });
+
+  $res.addEventListener("touchcancel", function(){ mulai = null; }, { passive: true });
+
+  $res.addEventListener("touchend", function(e){
+    const m = mulai;
+    mulai = null;
+    if (!m) return;
+    const t = e.changedTouches[0];
+    /* jari bergeser atau ditahan lama: bukan ketukan */
+    if (Math.hypot(t.clientX - m.x, t.clientY - m.y) > 12 || Date.now() - m.waktu > 700) return;
+    if (e.cancelable) e.preventDefault(); /* cegah terbuka dua kali */
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    m.kartu.click();
+  });
+})();
