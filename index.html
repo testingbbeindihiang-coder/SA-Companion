@@ -1854,6 +1854,7 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   function hitung(){
     var h=angka("cicH"),d=angka("cicD"),a=angka("cicA"),t=Number($("cicT").value);
     var teks=$("cicB").value.trim().replace(",","."),b=Number(teks),r=$("cicR");
+    if($("cicF").selectedOptions[0].text==="Indodana"){hitungIndodana(h,d,a,t,r);return;}
     if(!h){r.textContent="Isi harga barang dulu.";return;}
     if(d>=h){r.textContent="DP harus lebih kecil dari harga barang.";return;}
     if(teks===""||!(b>=0)){r.textContent="Isi bunga per bulan sesuai info petugas financing.";return;}
@@ -1862,6 +1863,17 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
     var s=jaga?Math.ceil(h*6/1000):(aku?0:angka("cicS")),pokok=h-d,dasar=Math.ceil(pokok/t+pokok*b/100),c=dasar+s;
     r.innerHTML="Cicilan per bulan"+(s?" dengan asuransi":"")+"<b>"+rp(c)+"</b>"+(s?"<div>Tanpa asuransi: "+rp(dasar)+" per bulan</div><div>Premi asuransi: "+rp(s)+" per bulan</div><div>Total premi: "+rp(s*t)+"</div>":"")+"<div>Pokok dibiayai: "+rp(pokok)+"</div><div>DP: "+rp(d)+"</div><div>Admin: "+rp(a)+"</div><div>Total bayar: "+rp(d+c*t+a)+"</div>";
   }
+  /* Indodana: mengikuti tabel simulasi toko (tenor 3, 6, 12; nilai Rp1-10 juta). [bunga, tambahan s.d. 2 juta, tambahan di atasnya] */
+  var TABEL={3:[0.0199,101114.4,121114.4],6:[0.0199,53447.5,64447.5],12:[0.03,10000,16500]};
+  function hitungIndodana(h,d,a,t,r){
+    var p=h-d,x=TABEL[t];
+    if(!h){r.textContent="Isi harga barang dulu.";return;}
+    if(d>=h){r.textContent="DP harus lebih kecil dari harga barang.";return;}
+    if(!x){r.textContent="Tabel Indodana hanya untuk tenor 3, 6, dan 12 bulan.";return;}
+    if(p<1000000||p>10000000){r.textContent="Tabel Indodana hanya untuk nilai Rp1 juta sampai Rp10 juta.";return;}
+    var dasar=Math.round(p/t+p*x[0]+(p<=2000000?x[1]:x[2])),s=$("cicJ").checked?33000:0;
+    r.innerHTML="Cicilan per bulan"+(s?" dengan Home Pro":"")+"<b>"+rp(dasar+s)+"</b>"+(s?"<div>Tanpa Home Pro: "+rp(dasar)+" per bulan</div><div>Home Pro: "+rp(s)+" per bulan, total "+rp(s*t)+"</div>":"")+"<div>Nilai transaksi: "+rp(p)+"</div><div>DP: "+rp(d)+"</div>"+(a?"<div>Admin: "+rp(a)+"</div>":"")+"<div>Total bayar: "+rp((dasar+s)*t+d+a)+"</div>";
+  }
   ["cicH","cicD","cicS","cicA"].forEach(function(id){
     $(id).addEventListener("input",function(){
       var n=angka(id);this.value=n?n.toLocaleString("id-ID"):"";hitung();
@@ -1869,7 +1881,12 @@ body:not(:has(.chip[aria-pressed=true])) .filters{display:none}
   });
   $("cicB").addEventListener("input",hitung);
   $("cicT").addEventListener("change",hitung);
-  function asuransi(){var aku=$("cicF").selectedOptions[0].text==="Akulaku";$("cicJL").hidden=!aku;$("cicSW").hidden=aku;}
+  function asuransi(){
+    var n=$("cicF").selectedOptions[0].text,aku=n==="Akulaku",indo=n==="Indodana";
+    $("cicJL").hidden=!(aku||indo);$("cicSW").hidden=aku||indo;
+    $("cicJL").lastChild.textContent=indo?" Pakai asuransi Home Pro (Rp33.000 per bulan)":" Pakai asuransi AkuJaga (premi otomatis)";
+    $("cicB").hidden=indo;document.querySelector('label[for="cicB"]').hidden=indo;
+  }
   $("cicJ").addEventListener("change",hitung);
   $("cicF").addEventListener("change",function(){$("cicB").value=this.value;$("cicS").value="";$("cicJ").checked=false;asuransi();hitung();});
   $("cicTutup").onclick=function(){box.hidden=true;document.body.style.overflow="";var m=document.querySelector('button[data-n="alat"]');if(m)m.click();};
