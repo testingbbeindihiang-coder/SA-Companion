@@ -311,7 +311,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
 (function(){
   var root = document.documentElement;
   var hero = document.querySelector("header.hero");
-  if (!hero) return;
+  if (!hero || /advisor-/.test(location.pathname)) return;
   var P = "html[data-gaya=baru] header.hero.ciut";
   var st = document.createElement("style");
   st.textContent =
@@ -358,4 +358,66 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   addEventListener("scroll", atur, { passive: true });
   new MutationObserver(atur).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(atur).observe(root, { attributes: true, attributeFilter: ["data-gaya"] });
+})();
+
+/* Pastel: lipatan header halus di Bandingkan, Cicilan, dan Advisor, sama seperti Beranda. */
+(function(){
+  var root = document.documentElement;
+  var adv = /advisor-/.test(location.pathname);
+  var halus = { duration: 320, easing: "cubic-bezier(.22,.8,.24,1)" };
+  var tenang = matchMedia("(prefers-reduced-motion: reduce)");
+  var daftar = "#comparePage .cp-head, #cic .hero" + (adv ? ", header.hero" : "");
+
+  var B = "html[data-gaya=baru] ";
+  var C = B + ":is(#comparePage .cp-head, #cic .hero, header.hero).lipat:not(#x):not(#y)";
+  var st = document.createElement("style");
+  st.textContent =
+    C + "{padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:10px!important}" +
+    C + " :is(.cp-sub, .brand p, .brand .by, .w>p){display:none!important}" +
+    C + " .hd-ik{width:40px!important;height:40px!important}" +
+    C + " .brand{min-height:40px!important;margin-bottom:0!important}" +
+    C + " .brand h1{font-size:1.15rem!important;margin:0!important}";
+  document.head.appendChild(st);
+
+  function ubah(el, mau){
+    var awal = el.offsetHeight;
+    var jarakAwal = parseFloat(getComputedStyle(el).marginBottom) || 0;
+    if (el._gerak) el._gerak.cancel();
+    el.style.marginBottom = "";
+    el.classList.toggle("lipat", mau);
+    var dasar = parseFloat(getComputedStyle(el).marginBottom) || 0;
+    var akhir = el.offsetHeight;
+    var jarakAkhir = dasar;
+    /* header sticky: tinggi + jarak tetap, supaya isi tidak melompat */
+    if (mau && getComputedStyle(el).position !== "fixed") {
+      jarakAkhir = Math.max(dasar, awal + jarakAwal - akhir);
+      el.style.marginBottom = jarakAkhir + "px";
+    }
+    if (!el.animate || tenang.matches) return;
+    el._gerak = el.animate([
+      { height: awal + "px", minHeight: 0, marginBottom: jarakAwal + "px", boxSizing: "border-box", overflow: "hidden" },
+      { height: akhir + "px", minHeight: 0, marginBottom: jarakAkhir + "px", boxSizing: "border-box", overflow: "hidden" }
+    ], halus);
+  }
+
+  function atur(e){
+    var pastel = root.getAttribute("data-gaya") === "baru";
+    var t = e && e.target;
+    document.querySelectorAll(daftar).forEach(function(el){
+      if (!el.offsetHeight) return;
+      var y;
+      if (el.matches("header.hero") && !el.closest("#cic, #comparePage")) y = window.scrollY;
+      else {
+        var hal = el.closest("#comparePage, #cic");
+        if (!hal) return;
+        y = hal.scrollTop;
+      }
+      var lipat = el.classList.contains("lipat");
+      if (!lipat && pastel && y > 40) ubah(el, true);
+      else if (lipat && (!pastel || y <= 10)) ubah(el, false);
+    });
+  }
+  /* capture: ikut menangkap scroll di dalam halaman Bandingkan dan Cicilan */
+  document.addEventListener("scroll", atur, { capture: true, passive: true });
+  document.addEventListener("click", function(){ setTimeout(atur, 60); });
 })();
