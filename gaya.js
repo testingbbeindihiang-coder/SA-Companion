@@ -209,15 +209,18 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   }
   /* header halaman alat & advisor (Pastel): tombol back menyatu satu baris dengan judul + gambar di kanan */
   function headerPastel(){
-    var B="html[data-gaya=baru] ",T=B+":is(#comparePage .cp-back,#cic #cicTutup,header.hero .back):not(#x):not(#y)";
+    var B="html[data-gaya=baru] ",T=B+":is(#comparePage .cp-back,#cic #cicTutup,header.hero .back,body:not(.home) header.hero #homeBack,#advisorBatal,#navTutup,#pilihModal .mrow button):not(#x):not(#y)";
+    var MB=":is(#comparePage .cp-back,#cic #cicTutup,#advisorBatal,#navTutup,#pilihModal .mrow button)";
     var G2=B+":is(#comparePage .cp-head .cp-wrap,#cic .hero .w)";
     var st=document.createElement("style");
     st.textContent=
-      T+"{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.55)!important;color:#15131f!important;box-shadow:none!important;display:grid!important;place-items:center;backdrop-filter:none}"+
-      B+":is(#comparePage .cp-back,#cic #cicTutup){font-size:0!important}"+
-      B+":is(#comparePage .cp-back,#cic #cicTutup)>*{display:none!important}"+
-      B+":is(#comparePage .cp-back,#cic #cicTutup)::before{content:'';width:20px;height:20px;background:#15131f;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 5l-7 7 7 7%27/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 5l-7 7 7 7%27/%3E%3C/svg%3E\") center/contain no-repeat}"+
-      G2+"{display:grid!important;grid-template-columns:40px 1fr 76px;column-gap:12px;align-items:center;height:auto!important;width:100%}"+
+      T+"{width:44px!important;height:44px!important;min-width:44px!important;flex:none!important;padding:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#3d3466!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;backdrop-filter:none}"+
+      /* di latar terang, beri garis tipis supaya tombol putih terlihat */
+      B+":is(#advisorBatal,#navTutup,#pilihModal .mrow button):not(#x):not(#y){border:2px solid #e4defc!important}"+
+      B+MB+":not(#x){font-size:0!important}"+
+      B+MB+">*{display:none!important}"+
+      B+MB+"::before{content:'';width:20px;height:20px;background:#3d3466;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 5l-7 7 7 7%27/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 5l-7 7 7 7%27/%3E%3C/svg%3E\") center/contain no-repeat}"+
+      G2+"{display:grid!important;grid-template-columns:44px 1fr 76px;column-gap:12px;align-items:center;height:auto!important;width:100%}"+
       G2+" h2{grid-column:2;grid-row:1;margin:0!important;transform:none!important;width:auto!important;font-size:1.3rem!important;line-height:1.25;color:#15131f!important}"+
       G2+">button{grid-column:1;grid-row:1}"+
       B+"#comparePage .cp-sub{grid-column:2;grid-row:2;opacity:1!important;margin:4px 0 0!important;font-size:.8rem;line-height:1.4;color:#3d3466!important}"+
@@ -226,7 +229,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       B+".hd-ik{width:76px;height:76px;object-fit:contain;pointer-events:none}"+
       G2+">.hd-ik{grid-column:3;grid-row:1/span 2}"+
       B+"header.hero .back{left:14px!important;right:auto!important}"+
-      B+"header.hero .brand{position:relative;padding:0 84px 0 52px;align-items:flex-start;min-height:76px}"+
+      B+"header.hero .brand{position:relative;padding:0 84px 0 56px;align-items:flex-start;min-height:76px}"+
       B+"header.hero .logo{display:none}"+
       /* tombol back harus di atas judul supaya bisa diketuk */
       B+"header.hero .back{z-index:5}"+
