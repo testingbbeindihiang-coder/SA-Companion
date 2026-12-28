@@ -287,3 +287,12 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   atur();
   new MutationObserver(atur).observe(root, { attributes: true, attributeFilter: ["data-gaya"] });
 })();
+
+/* Pastel beranda: rapatkan jarak antara "Dibuat oleh" dan kutipan. */
+(function(){
+  var st = document.createElement("style");
+  st.textContent =
+    "html[data-gaya=baru] body.home header.hero .brand{min-height:0!important;margin-bottom:8px!important}" +
+    "html[data-gaya=baru] body.home header.hero>.motivasi{margin-top:0!important;padding-top:0!important}";
+  document.head.appendChild(st);
+})();
