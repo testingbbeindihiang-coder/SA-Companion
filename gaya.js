@@ -146,6 +146,18 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
   function jenis(k){
     return Object.keys(WARNA).find(function(n){return new RegExp("\\b"+n+"\\b").test(k)})||k;
   }
+  /* ikon untuk kategori yang bukan nama produk: dicek dari kategori, judul (khusus layanan), lalu pilar */
+  var LAYANAN=[[/trade/i,"k-tradein.webp"],[/instalasi|pemasangan/i,"instalasi"],[/pengiriman/i,"k-kirim.webp"],
+    [/klaim|blibli ?care|garansi/i,"k-care.webp"],[/cicilan/i,"k-cicilan.webp"]];
+  var TEMA=[[/banding/i,"k-banding.webp"]].concat(LAYANAN,[[/\bvas\b/i,"vas"],
+    [/psikologi|tips|sales|closing/i,"IMG_7967.webp"],[/spesifikasi/i,"IMG_7968.webp"],[/teknologi/i,"IMG_7969.webp"]]);
+  function ikonTema(x){
+    var cari=function(t,daftar){var h=daftar.find(function(d){return d[0].test(t||"")});return h&&h[1]};
+    var s=(/vas|care/i.test(x.pillar||"")&&cari(x.title,LAYANAN))||cari(x.category,TEMA)||cari(x.pillar,TEMA);
+    if(s==="vas") return pinjam(document.body,"vas");
+    if(s==="instalasi"){var i=document.querySelector('#topik [data-k="instalasi"] img.kimg');return i?i.src:"k-ac.webp"}
+    return s||"";
+  }
   function kartuMateri(){
     var data=typeof lastData!=="undefined"&&lastData||[];
     document.querySelectorAll("#results .item.ringkas").forEach(function(el,i){
@@ -157,7 +169,7 @@ html[data-gaya=baru] body.home #bannerBaru:not(#x):not(#y){background-image:url(
       var j=jenis(k);
       if(m) m.textContent=nama.toLowerCase()==="ac"?"AC":nama;
       var src=GBR[j]||(IK[j]?"":GBR.lain);
-      if(/banding/.test(k)&&j===k) src="k-banding.webp";
+      if(!WARNA[j]) src=ikonTema(x)||src;
       if(j==="kulkas"){var a=document.querySelector("#produk .p1"),u=a&&getComputedStyle(a).backgroundImage.match(/url\("?(data:[^")]+)/);src=u&&u[1]}
       var g=document.createElement("img"); g.className="kimg kp-ik"; g.alt="";
       g.src=src||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#fff" stroke="#15131f" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round">'+(IK[j]||IK.lain)+'</svg>');
