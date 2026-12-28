@@ -8,7 +8,12 @@
 try{var _t=localStorage.getItem("sa_tema");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}
 </script>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
+<script>
+/* Tangkap tawaran instal sedini mungkin supaya tidak terlewat */
+window.saPasang=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.saPasang=e;document.dispatchEvent(new Event("sa-siap-pasang"));});
+</script>
+<link rel="icon" type="image/png" href="IMG_7293.png">
 <link rel="apple-touch-icon" href="icon-180.png.PNG">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SA Companion">
@@ -507,7 +512,7 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
       <button type="button" role="tab" id="tabAnd" aria-selected="true">Android</button>
     </div>
     <ol class="plist" id="stepIos" hidden>
-      <li>Buka website ini di <b>Safari</b>.</li>
+      <li>Buka website ini di <b>Safari</b> (bukan dari dalam WhatsApp, Instagram, atau TikTok).</li>
       <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah.</li>
       <li>Gulir, pilih <b>Tambah ke Layar Utama</b>.</li>
       <li>Ketuk <b>Tambah</b>. Ikonnya muncul di layar utama.</li>
@@ -1134,40 +1139,50 @@ body.home #produk{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-a
 /* Pasang Aplikasi */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var modal = $("pasangModal"), now = $("pasangNow"), tunda = null;
+  var modal = $("pasangModal"), now = $("pasangNow"), modeIos = false;
+  function terpasang(){
+    return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  }
   function tab(ios){
+    modeIos = ios;
     $("tabIos").setAttribute("aria-selected", ios);
     $("tabAnd").setAttribute("aria-selected", !ios);
     $("stepIos").hidden = !ios;
     $("stepAnd").hidden = ios;
-    now.hidden = ios || !tunda;
+    now.hidden = ios || !window.saPasang;
   }
   function buka(){
-    tab(/iPhone|iPad|iPod/i.test(navigator.userAgent));
+    tab(/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
     modal.hidden = false;
   }
   function tutup(){ modal.hidden = true; }
+  function pasangLangsung(){
+    var p = window.saPasang;
+    window.saPasang = null;
+    tutup();
+    p.prompt();
+  }
+
+  /* Sudah dibuka sebagai aplikasi: menu tidak perlu ditampilkan */
+  if (terpasang()) $("menuPasang").style.display = "none";
+  window.addEventListener("appinstalled", function(){
+    window.saPasang = null;
+    tutup();
+    $("menuPasang").style.display = "none";
+  });
 
   $("menuPasang").addEventListener("click", function(){
     $("menuBack").click();
-    buka();
+    if (window.saPasang) pasangLangsung();   /* Android: langsung muncul jendela Instal */
+    else buka();                             /* iPhone atau belum siap: tampilkan panduan */
   });
+  document.addEventListener("sa-siap-pasang", function(){ now.hidden = modeIos; });
+  now.addEventListener("click", function(){ if (window.saPasang) pasangLangsung(); });
   $("tabIos").addEventListener("click", function(){ tab(true); });
   $("tabAnd").addEventListener("click", function(){ tab(false); });
   $("pasangClose").addEventListener("click", tutup);
   modal.addEventListener("click", function(e){ if (e.target === modal) tutup(); });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !modal.hidden) tutup(); });
-
-  window.addEventListener("beforeinstallprompt", function(e){
-    e.preventDefault();
-    tunda = e;
-  });
-  now.addEventListener("click", function(){
-    if (!tunda) return;
-    tunda.prompt();
-    tunda = null;
-    tutup();
-  });
 })();
 </script>
 <script>
