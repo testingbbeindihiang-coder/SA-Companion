@@ -2270,5 +2270,18 @@ document.getElementById("homeBack").addEventListener("click", function(){
   window.scrollTo(0, 0);
 });
 </script>
+<style>
+/* Klasik: ruang baca materi diperluas (header ringkas + menu bawah dipendekkan). Pastel tidak berubah. */
+html[data-gaya=klasik] body:not(.home) header.hero:not(#x){box-sizing:border-box;padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:12px!important;border-radius:0 0 20px 20px!important}
+html[data-gaya=klasik] body:not(.home) header.hero:not(#x) .brand{display:none!important}
+html[data-gaya=klasik] body:not(.home) header.hero:not(#x) .search{margin:0 48px!important}
+html[data-gaya=klasik] body:not(.home) header.hero:not(#x) .menubtn{top:calc(15px + env(safe-area-inset-top,0px))!important}
+html[data-gaya=klasik] body:not(.home) .filters:not(#x){padding-top:8px;padding-bottom:8px}
+html[data-gaya=klasik] body:not(.home) main:not(#x){padding-top:10px}
+html[data-gaya=klasik] #bnav:not(#x):not(#y){padding-bottom:6px!important}
+html[data-gaya=klasik] body:not(.home) #status:empty{display:none}
+html[data-gaya=klasik] #bnav .bar:not(#x):not(#y){padding:4px!important}
+html[data-gaya=klasik] #bnav button:not(#x):not(#y){height:46px!important;min-height:0!important}
+</style>
 </body>
 </html>
